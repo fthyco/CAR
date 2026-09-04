@@ -1,0 +1,39 @@
+_target_: model.contextual_policy.ContextualPolicy
+d_model: 192
+
+board_encoder:
+  num_layers: 10
+
+move_encoder:
+  embedding_dim: 192
+  structural_dim: 48
+  tactical_dim: 48
+  positional_dim: 48
+  semantic_dim: 48
+  mixer_hidden_dim: 384
+  mixer_layers: 2
+
+cross_attention:
+  num_layers: 3
+  num_heads: 6
+  dropout: 0.1
+
+ffn:
+  expansion_ratio: 4
+  activation: gelu
+  dropout: 0.1
+
+score_head:
+  hidden_dim: 96
+  num_layers: 2
+
+value_head:
+  hidden_dim: 96
+  num_layers: 2
+
+self_attention:
+  enabled: true
+  num_layers: 1
+  num_heads: 6
+  dropout: 0.1
+

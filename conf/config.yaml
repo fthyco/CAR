@@ -1,0 +1,115 @@
+defaults:
+  - mcts/noise: dirichlet
+  - mcts/selection: puct
+  - mcts/expansion: all_legal
+  - mcts/backprop: negamax
+  - mcts/temperature: step_decay
+  - mcts/search_budget: search_budget
+  - training/loss: dual_logit
+  - training/optimizer: adamw
+  - training/lr_schedule: cosine
+  - model: contextual_shared
+  - selfplay/buffer: ring_buffer
+  - selfplay/worker: worker
+  - selfplay/arena: fixed
+  - data: sl_games
+  - _self_
+  - experiment: semantic_full
+
+
+# ── Evaluation ───────────────────────────────────────────────────────────────
+evaluation:
+  stockfish_path: /usr/games/stockfish
+  stockfish_depth: 4
+  num_games: 0
+
+# ── Execution mode ───────────────────────────────────────────────────────────
+# sl       : Supervised learning (Phase 1)
+# rl       : Reinforcement learning self-play (Phase 2)
+# rl_train : RL training only — loads existing Parquet data, skips self-play
+# sl_mcts  : Search-augmented distillation on offline SL data (2M positions)
+# auto     : sl → rl when target_cu is reached
+mode: auto
+
+use_cuda: false
+
+# ── SL settings ──────────────────────────────────────────────────────────────
+sl:
+  epochs: 10
+  lr: 3e-4
+  target_cu: 0.80
+  brm_model_path: "brm.pt"
+  log_every_n_steps: 100
+  checkpoint_dir: checkpoints/sl
+  resume_from: null
+  start_epoch: null
+  override_lr: false
+  max_grad_norm: 5.0
+  threads: 6
+
+# ── SL-MCTS settings (Asynchronous Search-Augmented Distillation) ────────────
+sl_mcts:
+  # Data Source (Can be a single file or a directory containing parquets)
+  parquet_dir: datasets/processed/sampled/sl_mcts/20000.parquet
+  num_positions: 20000
+  
+  # Searcher (FastMCTS) settings
+  searches_per_position: 200
+  
+  # Trainer settings
+  batch_size: 128
+  epochs: 10
+  lr: 1e-4
+  override_lr: false
+  
+  # Buffer & Infrastructure
+  replay_buffer_capacity: 150000
+  threads: 6
+  checkpoint_dir: checkpoints/sl_mcts
+  resume_from: null
+
+# ── Search-Oriented CAR Learning settings ────────────────────────────────────
+search_learning:
+  stockfish_eval_top_k: 16      # Number of Stockfish evaluation checkpoints K
+  stockfish_depth: 5           # Stockfish search depth for SearchQuality
+  min_budget: 25               # Minimum sampled search budget N_min
+  max_budget: 400              # Maximum sampled search budget N_max
+  checkpoint_strategy: linear  # 'linear' or 'geometric'
+
+# ── RL settings ──────────────────────────────────────────────────────────────
+rl:
+  num_iterations: 5
+  games_per_iteration: 300
+  seen: 2
+  log_points_per_iter: 8
+  lr: 3e-4
+  override_lr: false
+  checkpoint_dir: checkpoints/rl
+  resume_from: null
+  threads: 6
+  omp_num_threads: 1
+  target_mrr: 0.96
+  stopping_patience: 3
+  stopping_delta: 0.01
+  max_stale_iterations: 5
+
+# ── MCTS defaults (disabled) ────────────────────────────────────────────────
+# Noise, selection, expansion, backprop, temperature come from their yamls.
+# Semantic features default to OFF — experiments enable what they need.
+mcts:
+  mate_search_depth: 0
+  semantic_selection:
+    enabled: true
+    weight: 0.0
+  semantic_expansion:
+    enabled: true
+    weight: 0.0
+  semantic_memory:
+    enabled: true
+    capacity: 1000
+    threshold: 0.85
+    weight: 0.0
+
+hydra:
+  run:
+    dir: /tmp/experiments/${experiment.name}/${now:%Y-%m-%d_%H-%M-%S}

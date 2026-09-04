@@ -1,0 +1,6 @@
+# Trainers read these values directly — no Hydra instantiation.
+# torch.optim.SGD(model.parameters(), lr=lr, momentum=momentum, nesterov=nesterov)
+optimizer_name: sgd
+lr: 0.01
+momentum: 0.9
+nesterov: true

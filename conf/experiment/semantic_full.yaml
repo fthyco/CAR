@@ -1,0 +1,29 @@
+# @package _global_
+# Full CAR Pipeline — enables ASBP + Semantic Selection + Expansion + Memory
+# Only overrides what differs from config.yaml defaults.
+
+experiment:
+  name: semantic_full
+  description: "Full CAR Pipeline — ASBP + Selection + Expansion + Memory"
+  run_id: null
+
+rl:
+  num_iterations: 20
+
+mcts:
+  use_asbp: false
+  mate_search_depth: 0
+  noise:
+    alpha: 0.4
+    epsilon: 0.3
+  semantic_selection:
+    enabled: true
+    weight: 0.5
+  semantic_expansion:
+    enabled: true
+    weight: 0.3
+  semantic_memory:
+    enabled: true
+    capacity: 1000
+    threshold: 0.85
+    weight: 0.3

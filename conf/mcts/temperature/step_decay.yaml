@@ -1,0 +1,4 @@
+_target_: model.rl.plugins.mcts.temperature.step_decay.StepDecayTemperature
+high_temp: 1.0
+low_temp: 0.0
+step_move: 30

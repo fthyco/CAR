@@ -1,0 +1,3 @@
+_target_: model.rl.plugins.mcts.noise.dirichlet.DirichletNoise
+alpha: 0.3
+epsilon: 0.25

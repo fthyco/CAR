@@ -1,0 +1,56 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Adaptive Search Budget Policy (ASBP)
+# ─────────────────────────────────────────────────────────────────────────────
+# Dynamically allocates MCTS search iterations per move based on
+# Expected Search Utility.
+#
+# When disabled, the engine uses a fixed search budget (searches_per_move
+# from the worker config).  No runtime overhead when disabled.
+# ─────────────────────────────────────────────────────────────────────────────
+
+enabled: false                         # opt-in — no impact on existing behavior
+
+min_searches: 30                      # hard floor
+max_searches: 250                     # hard ceiling
+
+# ── Aggregation strategy ────────────────────────────────────────────────────
+# Options: weighted_mean | max | mean | geometric_mean
+aggregation: weighted_mean
+
+# ── Signal weights (for weighted_mean aggregator) ───────────────────────────
+weights:
+  entropy: 0.25
+  concentration: 0.20
+  value_certainty: 0.15
+  search_gain: 0.25
+  legal_moves: 0.15
+
+# ── Phase-aware weight modulation ───────────────────────────────────────────
+# Multiplicative adjustments applied to base weights per game phase.
+# Phase does NOT add its own signal — it modulates existing signal weights.
+phase_modulation:
+  opening:                            # piece_count >= opening threshold
+    entropy: 0.8                      # book moves are typically clear
+    legal_moves: 1.3                  # opening has many legal moves
+  middlegame: {}                      # no modulation (default weights)
+  endgame:                            # piece_count < endgame threshold
+    value_certainty: 1.5              # value predictions more reliable
+    entropy: 1.2                      # subtle endgame decisions matter
+
+# ── Phase detection thresholds (total piece count on the board) ─────────────
+phase_thresholds:
+  opening: 28
+  endgame: 14
+
+# ── Time management ─────────────────────────────────────────────────────────
+time:
+  enabled: false
+  critical_fraction: 0.10             # below this → emergency scaling
+  critical_multiplier: 0.25
+  low_fraction: 0.25                  # below this → reduced budget
+  low_multiplier: 0.60
+
+# ── Signal-specific parameters ──────────────────────────────────────────────
+signal_params:
+  legal_moves_cap: 60                 # K_max for LegalMovesSignal normalization
+  search_gain_exponent: 0.5           # exponent in SearchGainSignal (0.5 = sqrt)

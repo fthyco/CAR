@@ -1,0 +1,3 @@
+_target_: model.rl.plugins.mcts.noise.gaussian.GaussianNoise
+sigma: 0.1
+epsilon: 0.25

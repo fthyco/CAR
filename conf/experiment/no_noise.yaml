@@ -1,0 +1,10 @@
+# @package _global_
+# Ablation: effect of removing Dirichlet noise from root
+
+experiment:
+  name: no_noise
+  description: "Ablation: effect of removing Dirichlet noise from root"
+
+defaults:
+  - override /mcts/noise: none
+

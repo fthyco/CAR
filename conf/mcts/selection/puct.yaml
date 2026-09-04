@@ -1,0 +1,2 @@
+_target_: model.rl.plugins.mcts.selection.puct.PUCTSelection
+c_puct: 1.5

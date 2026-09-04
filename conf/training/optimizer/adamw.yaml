@@ -1,0 +1,5 @@
+# Trainers read these values directly — no Hydra instantiation.
+# torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
+optimizer_name: adamw
+lr: 0.0003
+weight_decay: 0.0001

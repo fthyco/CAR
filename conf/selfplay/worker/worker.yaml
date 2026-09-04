@@ -1,0 +1,8 @@
+searches_per_move: 200         # MCTS simulations per move
+temperature_cutoff_move: 20    # moves 0..19 → temp=1.0 (stochastic exploration), moves 20+ → temp=0 (greedy decisive)
+dump_interval_games: 50        # games between Parquet dumps (storage buffer)
+n_workers: 8                  # 8 C++ game threads for peak throughput on 12-thread CPU
+c_puct: 1.5                  # Optimal PUCT exploration constant
+d_alpha: 0.30                 # Dirichlet noise alpha
+d_eps: 0.25                   # Dirichlet noise epsilon
+
