@@ -30,6 +30,7 @@ def main():
     p.add_argument("--kind",choices=KINDS,required=True)
     p.add_argument("--seed",type=int,choices=SEEDS,required=True)
     p.add_argument("--data",type=Path,required=True)
+    p.add_argument("--stop-attention-gradient",action="store_true")
     p.add_argument("--out",type=Path,required=True)
     a=p.parse_args()
     a.out.mkdir(parents=True,exist_ok=False)
@@ -41,10 +42,15 @@ def main():
     if len(train)!=50000 or len(val)!=5000 or {r.game_id for r in train}&{r.game_id for r in val}:
         raise ValueError("Invalid splits")
     m=make(a.kind,a.seed)
+    if a.stop_attention_gradient:
+        if a.kind!="CAR":raise ValueError("Only CAR supports the gradient intervention")
+        from .campaign_learning import stop_attention_gradient
+        stop_attention_gradient(m)
+    label="CAR-Stop" if a.stop_attention_gradient else a.kind
     initial=tensor_digest(m.backbone.state_dict())
     shared=tensor_digest({k:v for k,v in m.state_dict().items()
                           if not k.startswith(("policy.attn.","policy.query_norm."))})
-    adapter=CARAdapter(m,a.kind)
+    adapter=CARAdapter(m,label)
     cfg=TrainingConfig(steps=STEPS[-1],seed=a.seed,batch_size=32)
     trainer=Trainer(adapter,train,cfg,CTX,"CNN-readout-study-v1")
     vp=subset(val,1000,"representation-val")
@@ -98,7 +104,7 @@ def main():
         trainer.train_until(step,cb)
         snapshot(step)
         if step in PROBE_STEPS:probe(step)
-    report={"protocol":"CNN-readout-study-v1","kind":a.kind,"seed":a.seed,
+    report={"protocol":"CNN-readout-study-v1","kind":label,"seed":a.seed,
             "code_commit":os.getenv("GITHUB_SHA"),"data_hashes":DATA_HASHES,
             "config":asdict(CFG),"training":asdict(cfg),"initial_backbone_sha256":initial,
             "initial_shared_sha256":shared,"sample_order_sha256":order.hexdigest(),
