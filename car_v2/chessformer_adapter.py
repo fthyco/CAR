@@ -65,6 +65,10 @@ class ChessformerAdapter:
                 torch.full((len(rows),), context.opponent_elo, dtype=torch.float32, device=self.device),
                 index, padding, tuple(actions))
 
+    def encode_batch(self, positions, context):
+        batch = self.encode(positions, context)
+        return batch, batch[-1]
+
     def forward_batch(self, batch):
         tokens, own, opp, index, padding, actions = batch
         full_logits, wdl_logits, _ = self.model(tokens, own, opp)

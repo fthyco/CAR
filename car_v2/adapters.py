@@ -28,6 +28,10 @@ class CARAdapter:
         if not self.identity:
             raise ValueError("Model identity required")
 
+    def encode_batch(self, positions, context):
+        batch = self.codec.encode(positions, context, self.device)
+        return batch, batch.actions
+
     def forward_batch(self, batch: CARBatch):
         logits, value, _ = self.model(
             batch.board, batch.move_ids, batch.padding,
