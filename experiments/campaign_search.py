@@ -140,6 +140,12 @@ def load_adapters(models,seed,learning=None):
             m.eval()
             key=f"learning/{r['kind']}/{r['mode']}"
             adapters[key]=CARAdapter(m,key)
+            fp=folder/r["frozen_checkpoint"]
+            if digest(fp)!=r["frozen_sha256"]:raise ValueError("Frozen learning checkpoint mismatch")
+            q=make("Local",seed+10000)
+            q.load_state_dict(torch.load(fp,map_location="cpu",weights_only=True)["model"],strict=True)
+            q.eval()
+            adapters[key+"/frozen"]=CARAdapter(q,key+"/frozen")
     return adapters
 
 def main():

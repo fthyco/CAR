@@ -9,8 +9,8 @@ import torch.nn.functional as F
 from car_v2.adapters import CARAdapter
 from car_v2.contracts import SearchConfig
 from car_v2.search import search
-from car_v2.training import EpochSampler
-from .representation_pilot import CTX,make,metrics,subset,tensor_digest,DATA_HASHES
+from car_v2.training import EpochSampler,Trainer,TrainingConfig
+from .representation_pilot import CFG,CTX,make,metrics,subset,tensor_digest,DATA_HASHES
 from .data_loader import load_split
 from .data_pipeline import digest
 
@@ -57,7 +57,7 @@ def train_round(adapter,rows,policy,steps,seed,optimizer,batch_size=32):
         order.update(json.dumps([e.sample_id for e in rr]).encode()+b"\n")
     return order.hexdigest()
 
-def run_learning(models,train,val,seed,out,rounds=2,n=256,budget=32,steps=256):
+def run_learning(models,train,val,seed,out,rounds=2,n=256,budget=32,steps=256,probe_steps=400):
     out.mkdir(parents=True,exist_ok=True)
     teacher=CARAdapter(models["Local"],"fixed-teacher")
     fixed=[]
@@ -84,8 +84,20 @@ def run_learning(models,train,val,seed,out,rounds=2,n=256,budget=32,steps=256):
                 rounds_report.append({"round":r,"order":h,"validation":metrics(a,val)})
             path=out/f"{kind}-{mode}.pt"
             torch.save({"model":m.state_dict()},path)
+            probe=make("Local",seed+10000,CFG.blocks)
+            probe.backbone.load_state_dict(m.backbone.state_dict())
+            probe.backbone.requires_grad_(False)
+            before=tensor_digest(probe.backbone.state_dict())
+            pa=CARAdapter(probe,"learning-frozen")
+            pc=TrainingConfig(steps=probe_steps,seed=seed+20000,batch_size=32)
+            pt=Trainer(pa,subset(train,8192,"representation-probe-train"),pc,CTX,"search-learning-probe")
+            pt.train_until(probe_steps)
+            assert tensor_digest(probe.backbone.state_dict())==before
+            fp=out/f"{kind}-{mode}-frozen.pt"
+            pt.save(fp)
             reports.append({"kind":kind,"mode":mode,"initial_sha256":initial,"rounds":rounds_report,
-                            "checkpoint":path.name,"sha256":digest(path)})
+                            "checkpoint":path.name,"sha256":digest(path),"frozen_checkpoint":fp.name,
+                            "frozen_sha256":digest(fp),"frozen_validation":metrics(pa,val)})
             print("learning",seed,kind,mode,flush=True)
     for kind in models:
         rr=[r for r in reports if r["kind"]==kind]
