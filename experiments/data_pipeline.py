@@ -229,9 +229,12 @@ def prepare(raw, groups, out, train, val, seed, engine, nodes, workers, provenan
     if not manifest.exists():
         write_atomic(manifest, canonical(config)+"\n")
     selected = {}
+    print("selecting validation positions", val, flush=True)
     selected["val"] = select(raw,groups,"val",val,seed)
+    print("selected validation; selecting training positions", train, flush=True)
     selected["train"] = select(raw,groups,"train",train,seed,
                                 {r["position_key"] for r in selected["val"]})
+    print("selected both splits", {k:len(v) for k,v in selected.items()}, flush=True)
     if {r["game_id"] for r in selected["val"]} & {r["game_id"] for r in selected["train"]}:
         raise ValueError("Cross-split game overlap")
     with sqlite3.connect(out / "annotations.sqlite") as db:
@@ -247,6 +250,7 @@ def prepare(raw, groups, out, train, val, seed, engine, nodes, workers, provenan
                     cached[k] = json.loads(hit[0])
                 else:
                     missing.append((k,row))
+            print("annotation", split, "cached", len(cached), "remaining", len(missing), flush=True)
             if missing:
                 with ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("spawn"),
                                          initializer=init_engine, initargs=(str(engine),nodes)) as pool:
@@ -254,6 +258,8 @@ def prepare(raw, groups, out, train, val, seed, engine, nodes, workers, provenan
                         db.execute("INSERT INTO labels VALUES (?,?)",(k,canonical(result)))
                         db.commit()
                         cached[k] = result
+                        if len(cached) % 500 == 0 or len(cached) == len(rows):
+                            print("annotation",split,len(cached),"/",len(rows),flush=True)
             results = [cached[k] for k in keys]
             target = out / f"{split}.jsonl"
             write_atomic(target, "".join(canonical(r)+"\n" for r in results))
@@ -278,12 +284,15 @@ def main():
     a = p.parse_args()
     if min(a.train,a.val,a.nodes,a.workers) < 1:
         p.error("Positive counts required")
+    print("resolving pinned raw dataset", REVISION, flush=True)
     if a.raw is None:
         from huggingface_hub import hf_hub_download
         a.raw = Path(hf_hub_download(SOURCE,RAW_PATH,repo_type="dataset",revision=REVISION))
     raw = verified(a.raw,RAW_SHA)
+    print("raw dataset checksum verified; retrieving release", flush=True)
     archive = download_release(a.release)
     groups = recover_groups(archive)
+    print("original game groups verified", {k:len(v) for k,v in groups.items()}, flush=True)
     prepare(raw,groups,a.out,a.train,a.val,a.seed,a.stockfish.resolve(strict=True),a.nodes,a.workers,
             {"dataset":SOURCE,"revision":REVISION,"raw_sha256":RAW_SHA,"release_sha256":RELEASE_SHA,
              "excluded_old_test_groups":len(groups["test"])})
