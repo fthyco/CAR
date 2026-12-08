@@ -1,2 +1,0 @@
-_target_: model.rl.plugins.mcts.temperature.constant.ConstantTemperature
-value: 1.0

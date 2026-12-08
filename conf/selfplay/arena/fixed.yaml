@@ -1,4 +1,0 @@
-_target_: model.rl.plugins.arena_plugin.FixedArena
-num_games: 15
-win_threshold: 0.52
-mate_search_depth: 2

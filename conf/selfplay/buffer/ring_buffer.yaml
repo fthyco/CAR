@@ -1,7 +1,0 @@
-_target_: model.rl.buffer.ring_buffer.ActiveRingBuffer
-# Measured: 95.3 moves/game avg × 300 games/iter = ~28,600 positions/iteration
-capacity: 100000
-min_buffer_size: 23000     # 80% of one iteration → training starts after the very first 300-game run
-batch_size: 256            # default batch size for sample_batch()
-parquet_dir: data/selfplay # where Parquet files are written
-# NOTE: dump_interval_games lives in selfplay/worker/worker.yaml (read via worker_cfg)

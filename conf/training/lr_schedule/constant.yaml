@@ -1,2 +1,0 @@
-# Constant LR — no scheduler step applied. Trainer skips scheduler.step() when this is set.
-name: constant

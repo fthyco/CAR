@@ -1,6 +1,0 @@
-_target_: model.sl.plugins.loss.CEMSELoss
-opt_policy_weight: 1.0
-beh_policy_weight: 0.0
-value_weight: 1.0
-label_smoothing: 0.0
-entropy_weight: 0.01

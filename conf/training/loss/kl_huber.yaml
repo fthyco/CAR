@@ -1,4 +1,0 @@
-_target_: model.sl.plugins.loss.KLHuberLoss
-opt_policy_weight: 1.0
-beh_policy_weight: 1.0
-value_weight: 1.0
