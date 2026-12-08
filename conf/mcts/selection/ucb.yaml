@@ -1,2 +1,0 @@
-_target_: model.rl.plugins.mcts.selection.ucb.UCBSelection
-c: 1.414

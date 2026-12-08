@@ -1,66 +1,10 @@
-# ── Python & Environments ───────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
-*$py.class
 .venv/
-venv/
-env/
-ENV/
-
-# ── Build & Compiled Artifacts ──────────────────────────────────────────────
-build/
-dist/
-*.egg-info/
-*.so
-*.o
-*.d
-
-# ── Test & Coverage ─────────────────────────────────────────────────────────
 .pytest_cache/
-.coverage
-htmlcov/
-.tox/
-.nox/
-
-# ── IDE & OS Files ──────────────────────────────────────────────────────────
-.vscode/
-.idea/
-.DS_Store
-Thumbs.db
-*.swp
-*.swo
-
-# ── Logs, Data Metrics & Instrumentation ─────────────────────────────────────
-*.log
-*.csv
-
-# ── Jupyter Notebooks ────────────────────────────────────────────────────────
-.ipynb_checkpoints/
-notebooks/scratch/
-
-# ── Model Checkpoints & Weights ──────────────────────────────────────────────
-checkpoints/
 *.pt
 *.pth
-*.onnx
-
-# ── Datasets & Large Binaries ───────────────────────────────────────────────
-datasets/
-data/selfplay/
-data/benchmark_cache/
-stockfish.tar
-stockfish/
-stockfish_binary
-
-# ── External Training Data ──────────────────────────────────────────────────
-external_train/data/
-*.parquet
-*.gz
-*.tar.gz
-
-# ── Experiment Outputs & Tracking ───────────────────────────────────────────
+*.sqlite
+development-data/
+results/
 logs/
-mlruns/
-mlflow.db
-experiments/
-experiments_test/

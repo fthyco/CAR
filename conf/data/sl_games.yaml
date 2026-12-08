@@ -1,4 +1,0 @@
-parquet_dir: datasets/processed/encoded/training
-batch_size: 128
-num_workers: 2
-val_fraction: 0.0
