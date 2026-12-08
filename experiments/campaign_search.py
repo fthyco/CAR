@@ -121,13 +121,13 @@ def score_position(e,adapters,engine,budgets=BUDGETS,interventions=False,nodes=N
                      first_reference_visit=r["first_visit"].get(ref) if r["first_visit"].get(ref,10**9)<=s["simulations"] else None)
     return {"sample_id":e.sample_id,"game_id":e.game_id,"reference":ref,"quality":quality,"models":results}
 
-def load_adapters(models,seed,learning=None):
+def load_adapters(models,seed,learning=None,step=8000,data_hashes=DATA_HASHES):
     adapters={}
     for k in KINDS:
         folder=models/f"study-{k}-{seed}"
         for mode in ("native","frozen"):
-            model,r=read_model(folder,8000,mode=="frozen")
-            if r["data_hashes"]!=DATA_HASHES or r["seed"]!=seed or r["kind"]!=k:raise ValueError("Report identity")
+            model,r=read_model(folder,step,mode=="frozen")
+            if r["data_hashes"]!=data_hashes or r["seed"]!=seed or r["kind"]!=k:raise ValueError("Report identity")
             adapters[f"{k}/{mode}"]=CARAdapter(model,f"{k}/{mode}")
     if learning:
         folder=learning/f"learning-{seed}"

@@ -136,6 +136,9 @@ def analyze(models,train,val):
     rows={}
     for name,m in models.items():
         ft[name]=features(m,train);fv[name]=features(m,val)
+        if name=="CAR-Stop":
+            from .campaign_learning import stop_attention_gradient
+            stop_attention_gradient(m)
         rows[name]={"layers":[{"depth":i,**geometry(x),"content":semantic(ft[name][i],x,yt,yv)}
                               for i,x in enumerate(fv[name])],
                     "gradients":gradients(m,train[:min(32,len(train))])}
