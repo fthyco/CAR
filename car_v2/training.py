@@ -186,7 +186,10 @@ class Trainer:
         fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".checkpoint-")
         os.close(fd)
         try:
-            torch.save(payload, tmp)
+            with open(tmp, "wb") as handle:
+                torch.save(payload, handle)
+                handle.flush()
+                os.fsync(handle.fileno())
             os.replace(tmp, path)
         finally:
             if os.path.exists(tmp):
