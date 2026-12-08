@@ -126,7 +126,7 @@ class RootEdge:
 @dataclass(frozen=True)
 class SearchSnapshot:
     simulations: int
-    neural_evaluations: int
+    evaluator_requests: int  # Joint evaluation requests, not actual model forwards.
     selected_action: str | None
     edges: tuple[RootEdge, ...]
     max_depth: int
