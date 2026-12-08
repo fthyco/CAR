@@ -1,0 +1,68 @@
+name: Multi-seed CNN representation study
+on:
+  push:
+    branches: [experiment]
+    paths: ['experiments/representation_study.py','experiments/representation_aggregate.py','.github/workflows/representation-study.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+env:
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  train:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        kind: [Local, Global, CAR]
+        seed: [42, 123, 456]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy python-chess==1.999 pytest
+          python -m pytest -q
+      - uses: actions/download-artifact@v4
+        with:
+          name: shared-development-data
+          path: development
+          run-id: 48036750394
+          github-token: ${{ github.token }}
+      - run: python -u -m experiments.representation_study --kind "${{ matrix.kind }}" --seed "${{ matrix.seed }}" --data development --out results
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: study-${{ matrix.kind }}-${{ matrix.seed }}
+          path: results/
+          if-no-files-found: warn
+          retention-days: 30
+  aggregate:
+    needs: train
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy python-chess==1.999
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: study-*
+          path: collected
+      - run: python -u -m experiments.representation_aggregate collected --out summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: representation-study-summary
+          path: summary.json
+          if-no-files-found: error
