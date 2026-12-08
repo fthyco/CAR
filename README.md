@@ -1,607 +1,89 @@
-# Contextual Action Representation: Search-Aware, Action-Centric Representations for Monte Carlo Tree Search
+# Contextual Action Representation (CAR)
 
-**Author:** Muhammad Fathy  
-**Paper:** [`throught_the_mcts.pdf`](throught_the_mcts.pdf)  
-**Repository:** [fthyco/CAR](https://github.com/fthyco/CAR)
+**Search-aware, action-centric representations for Monte Carlo Tree Search.**
 
----
+CAR explores how neural representations can make additional search computation more useful. Rather than treating legal actions solely as output indices of a policy network, CAR constructs a board-conditioned representation for each candidate action.
 
-## Abstract
+[Research paper](throught_the_mcts.pdf) · [Model](model/contextual_policy.py) · [Evaluation](notebooks/evals/car_search_utility_benchmark.ipynb)
 
-Conventional neural game-playing architectures are predominantly *state-centric*: a board position is encoded into a single shared representation from which policy and value predictions are derived, while candidate actions remain implicit output indices of a state-level policy head. We propose **Contextual Action Representation (CAR)**, an action-centric framework in which each legal action is explicitly embedded and subsequently contextualized against the board state through action-to-state cross-attention. CAR is further trained in a search-aware supervised setting (**SL-MCTS**) that exposes the representation to Stockfish-evaluated Monte Carlo Tree Search (MCTS) trajectories at variable search budgets. Across a held-out benchmark of 979 chess positions, CAR improves raw Top-1 policy accuracy from 9.70% to 17.06%, and, more importantly, extracts substantially more decision quality from additional search: the CAR–baseline gap widens from +7.35 pp at $N = 0$ to +14.71 pp at $N = 400$ simulations. CAR's fitted logarithmic search-scaling coefficient is $2.47\times$ that of the baseline, and CAR both corrects more initially wrong decisions (Saves) and destroys fewer initially correct ones (Hurts) than the baseline at every tested budget. These results support the claim that representation quality should be evaluated not only by what a model predicts before search, but by how effectively search can exploit the representation once additional computation becomes available.
+## Architecture
 
----
-
-## 1. Introduction
-
-We propose an action-centric contextual representation framework in which candidate actions are explicitly represented and contextualized against the board state, investigating its utility as a representation interface for Monte Carlo Tree Search under search-aware training.
-
-Monte Carlo Tree Search (MCTS) provides a natural mechanism for improving decision quality by allocating additional computation to promising actions. However, the effectiveness of this additional computation depends not only on the quality of the policy and value predictions supplied to the search, but also on *how information about candidate actions is represented*.
-
-Conventional neural game-playing architectures are predominantly state-centric: the board position is encoded into a shared representation, from which policy and value predictions are subsequently produced. Under this formulation, candidate actions are typically represented implicitly as output indices or logits rather than as explicit, state-conditioned objects. Recent work has shown that Transformer-based and hybrid architectures can improve the representation of board states in game-playing systems, but the representation exposed to search remains primarily state-centric: the network produces a policy distribution over actions and a value estimate for the position, while individual candidate actions do not generally acquire explicit contextual representations of their relationship to the current state.
-
-We investigate an alternative formulation in which the candidate action itself becomes the primary object of contextualization. We propose **Contextual Action Representation (CAR)**: an action-centric representation framework in which each legal action is explicitly embedded and subsequently contextualized against the board state through action-to-state cross-attention. Given a position $s$ and a legal action $a$, CAR produces a distinct representation $\mathrm{CAR}(s,a)$ rather than deriving all action predictions from a single global state representation. Action representations act as *queries* over a representation of the board, allowing the network to encode the question of what a particular candidate action means in the context of the current position.
-
-The resulting representation provides a direct interface between neural representation learning and search. Policy logits are computed independently from the contextual representation of each legal action, while the position value is obtained by aggregating information across the set of action representations. This differs fundamentally from architectures in which actions remain implicit output classes of a state-level policy head.
-
-We further investigate CAR in a search-aware training setting based on supervised learning with MCTS trajectories (**SL-MCTS**). Instead of treating search only as an inference-time procedure, we expose the representation to information generated by the search process during training. MCTS decisions obtained at different search budgets are evaluated according to their resulting move quality, and the resulting trajectory information provides an advantage-weighted learning signal. The model is also conditioned on the search budget, allowing the learned representation to depend on the amount of computation that will subsequently be available to search. The objective is therefore not simply to maximize static policy accuracy, but to learn representations from which additional search computation can effectively extract improved decisions.
-
-This formulation leads to a different question from the conventional comparison of neural architectures: rather than asking whether one representation predicts the best move more accurately at a fixed computational budget, we ask whether the representation determines *how effectively* additional search computation can be converted into decision improvement. We therefore evaluate CAR not only through conventional policy and value metrics, but also through search scaling and search-correction behavior across increasing MCTS budgets, providing a direct measure of the utility of the learned representation as an interface to search.
-
-Our central hypothesis is that explicitly contextualizing candidate actions makes action-relevant information more accessible to MCTS. Under this hypothesis, the benefit of CAR should become increasingly visible as search computation grows: if the representation exposes useful distinctions between candidate actions, additional simulations should be able to exploit those distinctions more effectively rather than merely repeating the limitations of the initial policy.
-
----
-
-## 2. Related Work
-
-Table 1 summarizes prior work along the axes of neural architecture, action representation, role of MCTS, training/search-budget treatment, and similarity to CAR.
-
-### Table 1: Comparison of CAR to related architectures
-
-| Work                                      | Architecture                  | Action Rep.                      | MCTS / Search Role                      | Training / Search Budget                    | Similarity to CAR                           |
-|:----------------------------------------- |:----------------------------- |:-------------------------------- |:--------------------------------------- |:------------------------------------------- |:------------------------------------------- |
-| **AlphaZero** [1]                         | Residual CNN policy/value net | Implicit (output logits)         | PUCT MCTS uses policy priors and value  | Self-play + MCTS policy-improvement loop    | System-level: high; action rep.: low        |
-| **Expert Iteration / ExIt**               | Neural policy/value model     | Implicit policy rep.             | MCTS as policy-improvement operator     | Search-generated policies train learner     | Conceptual: high; architecture: low         |
-| **Gumbel AlphaZero** [2]                  | AlphaZero/MuZero-style        | Implicit candidate actions       | Gumbel sampling + Sequential Halving    | Effective policy improvement at low budgets | Search-level: high; rep.: low               |
-| **MiniZero** [3]                          | AlphaZero/MuZero CNN          | Implicit actions                 | MCTS generates training targets         | Progressive Simulation                      | Search-budget: high; rep.: low              |
-| **Expediting Self-Play (GIS/LATE)**       | Conventional AlphaZero        | Implicit actions                 | MCTS during self-play                   | Progressively increases simulations         | Search-scaling: high; rep.: low             |
-| **Neural MCTS for Job Shop Scheduling**   | Neural policy/value guidance  | Candidate-aware, not CAR vectors | Neural guidance restricts expansion     | Search efficiency via action selection      | Conceptual: moderate–high                   |
-| **Representation Matters (Czech et al.)** | ViT / CNN-Transformer hybrid  | Implicit policy actions          | Conventional AlphaZero MCTS             | Standard training/search loop               | Architecture: very high; action rep.: low   |
-| **ResTNet** [4]                           | Residual + Transformer hybrid | Implicit actions                 | AlphaZero MCTS                          | Self-play + policy/value learning           | Architecture: very high; action rep.: low   |
-| **Chessformer** [5]                       | Transformer for chess         | Implicit next-move               | Not primarily MCTS                      | Representation / compute efficiency         | Representation: high; search interface: low |
-| **CtrlFormer** [6]                        | Transformer within search     | Actions influence search space   | Directly assists MCTS exploration       | Search/sample efficiency                    | Conceptual: high; mechanism: moderate       |
-| **Transformer Chess + MCTS (ICLR 2025)**  | Decoder-only Transformer      | Implicit move prediction         | MCTS evaluates branches via predictions | Explicit inference-time MCTS                | System-level: high; action rep.: low        |
-
-Across this landscape, action representations remain almost universally *implicit*: legal moves are output classes of a shared state representation, whether the backbone is convolutional, Transformer-based, or hybrid. CAR differs by making the candidate action itself a first-class, state-conditioned representational object, and by explicitly coupling representation learning to search behavior via SL-MCTS.
-
----
-
-## 3. Method
-
-### 3.1 Problem Formulation
-
-We consider a two-player, zero-sum, perfect-information game with state space $S$, legal action set $A(s) \subseteq A$, deterministic transition function $T$, and terminal outcome $R \in \{-1, 0, +1\}$. Given a state $s$, the agent must estimate both a policy $\pi(a \mid s)$ over legal actions and a scalar value $V(s)$, subsequently used by MCTS.
-
-In a conventional policy–value architecture, the board state is transformed into a shared state representation $R(s)$, from which policy and value are derived:
-$$s \;\longrightarrow\; R(s) \;\longrightarrow\; \{\pi(\cdot \mid s),\, V(s)\} \tag{1}$$
-
-Individual actions are primarily represented as output classes of the policy head. We instead make the candidate action an explicit representational object and construct a state-conditioned representation for each legal action:
-$$(s, a_i) \;\longrightarrow\; \mathrm{CAR}(s, a_i) \;\longrightarrow\; \pi(a_i \mid s), \qquad a_i \in A(s) \tag{2}$$
-
-For a position with $L = |A(s)|$ legal actions, CAR produces:
-$$\mathrm{CAR}(s, a_i) \in \mathbb{R}^{d}, \qquad i = 1, \dots, L \tag{3}$$
-
-encoding the interaction between a particular candidate action and the current board state rather than representing the state independently of its candidate actions.
-
-The policy is computed by assigning an individual scalar score to each contextual action representation:
-$$\ell_i = f_\theta(\mathrm{CAR}(s, a_i)) \tag{4}$$
-
-followed by normalization over the legal action set:
-$$\pi(a_i \mid s) = \frac{\exp(\ell_i)}{\sum_{j=1}^{L} \exp(\ell_j)} \tag{5}$$
-
-The value estimate is obtained by aggregating the set of contextual action representations through learned attention pooling, so that both outputs are derived from representations organized around the candidate actions available to the search procedure. The resulting architecture consists of four principal stages:
-
-1. A board encoder that produces spatial board tokens;
-2. A structured action encoder;
-3. An action–state interactor that produces CAR representations through cross-attention;
-4. Policy and value heads operating on the resulting action-conditioned representations.
+Given a chess position, each legal move queries a shared representation of the board through cross-attention. The resulting contextual action representations are used for both policy prediction and position evaluation.
 
 ```mermaid
 flowchart TD
-    subgraph Input_Stage["Inputs"]
-        B_in["Board State 18×8×8<br/>(+ELO, +budget N)"]
-        A_in["Legal Action Vocabulary<br/>(8,064)"]
-    end
-
-    subgraph Encoding_Stage["Encoders"]
-        B_enc["Conv. Residual Encoder<br/>B=6 blocks, 96 ch."]
-        A_embed["Multi-Space Embedding<br/>d_tau + d_rho + d_sigma + d_mu = 128"]
-        B_tok["Board Tokens<br/>B in R^(64×d)"]
-        A_self["Move Self-Attention<br/>S=2 layers, 4 heads"]
-    end
-
-    B_in --> B_enc --> B_tok
-    A_in --> A_embed --> A_self
-
-    subgraph Interactor_Stage["Action-State Interactor"]
-        Interactor["Action–State Interactor (Cross-Attention)<br/>Q = LN(M~), K = V = B; C=3 blocks, H=4 heads"]
-        CAR_Reps["{CAR(s, a1), ..., CAR(s, aL)} in R^(L×d)"]
-    end
-
-    B_tok --> Interactor
-    A_self --> Interactor
-    Interactor --> CAR_Reps
-
-    subgraph Heads_Stage["Prediction Heads"]
-        PolicyHead["Policy Head<br/>pi(a_i | s) = softmax(ell_i)"]
-        ValueHead["Value Head<br/>Attention pooling -> tanh"]
-    end
-
-    CAR_Reps --> PolicyHead
-    CAR_Reps --> ValueHead
+    B[Board state] --> E[Residual board encoder]
+    A[Legal actions] --> M[Action embeddings]
+    M --> S[Move self-attention]
+    E --> C[Action-to-board cross-attention]
+    S --> C
+    C --> R[Contextual action representations]
+    R --> P[Per-action policy scores]
+    R --> V[Attention-pooled position value]
+    P --> T[MCTS]
+    V --> T
 ```
 
-*Figure 1: CAR architecture overview: board encoder, structured action encoder, action–state interactor (cross-attention), and policy/value heads operating on action-conditioned representations.*
+For a state $s$ and legal action $a$, the network learns a representation $r(s,a)$ rather than relying exclusively on a shared state-level representation.
 
----
+- **Action encoder:** learned embeddings of legal moves, with optional move-to-move self-attention.
+- **Board encoder:** spatial board tokens conditioned on player Elo and search budget.
+- **Interactor:** actions provide queries; board tokens provide keys and values.
+- **Policy and value:** individual action scores and an attention-pooled estimate of the position.
 
-### 3.2 Board Representation
+## Search-aware learning
 
-The board encoder transforms the raw game state into a sequence of spatial tokens providing shared context to every candidate action. Each chess position is represented as an $18\times8\times8$ tensor encoding the twelve piece types, side to move, castling rights, and en-passant state. In addition to the board state, the representation is conditioned on player ELO and the anticipated MCTS search budget, both projected into learned embeddings and spatially broadcast before entering the convolutional encoder. The search budget $N$ is normalized as:
-$$\hat N = \frac{\log_2(\max(N,1)+1)}{10} \tag{6}$$
+CAR is trained using supervised learning augmented with Monte Carlo Tree Search trajectories (SL-MCTS). Search decisions at different simulation budgets are evaluated using Stockfish-derived move-quality signals.
 
-giving an augmented tensor $x_{\mathrm{aug}} \in \mathbb{R}^{50\times8\times8}$ (18 board planes + 16-dim ELO embedding + 16-dim budget embedding).
+The objective is to learn representations that support effective downstream search, not just accurate predictions before search.
 
-The augmented tensor is processed by a convolutional stem (two $3\times3$ conv. layers, batch norm, GELU) followed by $B=6$ residual blocks with 96 channels:
-$$h^{(l+1)} = \mathrm{GELU}\big(\mathrm{BN}(\mathrm{Conv}(\mathrm{GELU}(\mathrm{BN}(\mathrm{Conv}(h^{(l)}))))) + h^{(l)}\big) \tag{7}$$
+## Experimental results
 
-yielding $h \in \mathbb{R}^{96\times8\times8}$. The spatial dimension is reinterpreted as 64 square-level tokens, projected to $d=128$ with a learned positional embedding:
-$$B = \mathrm{Linear}(\mathrm{Reshape}(h)) + P_{\mathrm{pos}} \in \mathbb{R}^{64\times d} \tag{8}$$
+Reported results on a held-out benchmark of 979 chess positions. The comparison uses two checkpoints of the same CAR architecture, labeled Epoch 0 and Epoch 5 in the evaluation notebook.
 
----
+| MCTS simulations | Epoch 0 | Epoch 5 |
+| ---: | ---: | ---: |
+| 0 | 9.70% | **17.06%** |
+| 25 | 11.95% | **21.65%** |
+| 50 | 12.16% | **23.70%** |
+| 100 | 13.69% | **24.21%** |
+| 200 | 14.81% | **26.56%** |
+| 400 | 14.40% | **29.11%** |
 
-### 3.3 Structured Action Representation
+Accuracy measures agreement with the benchmark's reference moves.
 
-Legal moves are represented explicitly before interacting with the board. Each legal move is indexed from a discrete vocabulary of 8,064 source–destination/promotion combinations; padding masks exclude padded slots from attention and policy normalization.
+At 400 simulations, the stronger checkpoint gains **12.05 percentage points** over its raw policy, compared with **4.70** for the other checkpoint. Search corrects 118 net decisions versus 46. The reported paired difference in accuracy is 14.71 percentage points (95% bootstrap CI: 11.54–17.77).
 
-Rather than a single embedding, CAR decomposes each action into four learned embedding spaces (Table 2), concatenated to a 128-dimensional vector and passed through a two-layer MLP mixer ($128\to256\to128$) with GELU and LayerNorm:
-$$m(a) = \mathrm{LN}\big(\mathrm{MLP}[e_\tau(a);\, e_\rho(a);\, e_\sigma(a);\, e_\mu(a)]\big) \in \mathbb{R}^{d} \tag{9}$$
+These findings illustrate how learned representations can differ in the decision improvement extracted from search. The checkpoint comparison does not isolate the effect of action-to-board attention against a state-centric architecture.
 
-#### Table 2: Multi-space action embedding
+## Repository
 
-| Space          | Dimension       | Intended Semantics                        |
-|:-------------- |:--------------- |:----------------------------------------- |
-| **Tactical**   | $d_\tau = 56$   | Captures, checks, material consequences   |
-| **Positional** | $d_\rho = 32$   | Square geometry, centralization, mobility |
-| **Structural** | $d_\sigma = 20$ | Piece type, pawn-structure effects        |
-| **Semantic**   | $d_\mu = 20$    | Strategic themes, plans                   |
+| Directory | Contents |
+| --- | --- |
+| [`model/`](model/) | CAR architecture, supervised learning and self-play |
+| [`core/`](core/) | Native C++ chess environment and bindings |
+| [`model/rl/mcts_core/`](model/rl/mcts_core/) | Native MCTS implementation |
+| [`data/`](data/) | Position encoding, sampling and data loading |
+| [`conf/`](conf/) | Model, training and search configurations |
+| [`notebooks/`](notebooks/) | Data preparation, evaluation and diagnostics |
+| [`tests/`](tests/) | Model, data and search tests |
 
-Before interacting with the board, legal-action representations are optionally contextualized with respect to one another via self-attention, $\tilde M = \mathrm{TransformerEncoder}(M)$, using $S=2$ pre-LayerNorm encoder layers, 4 attention heads, and a 512-dim feed-forward layer. This is conceptually distinct from the subsequent cross-attention: self-attention relates candidate actions to each other, whereas cross-attention conditions each action on the board.
+## Evaluation
 
----
+- [Search utility benchmark](notebooks/evals/car_search_utility_benchmark.ipynb)
+- [Representation probing](notebooks/evals/CAR%20Rep.ipynb)
+- [Attention analysis](notebooks/evals/pure_sl_attention_eval.ipynb)
+- [128-dimensional CAR configuration](conf/model/car_dense_128.yaml)
 
-### 3.4 Action–State Interaction: Contextual Action Representation
-
-The central component of CAR is the *Interactor*. Let $\tilde M \in \mathbb{R}^{L\times d}$ denote contextualized legal-action representations and $B \in \mathbb{R}^{64\times d}$ the board tokens. The Interactor defines:
-$$Q = \mathrm{LN}(\tilde M), \qquad K = V = B \tag{10}$$
-
-so that candidate actions act as queries while board squares provide keys/values. For each cross-attention block:
-$$M' = \tilde M + \mathrm{MHA}(Q, K, V) \tag{11}$$
-$$M'' = M' + \mathrm{FFN}(\mathrm{LN}(M')) \tag{12}$$
-
-The experimental configuration uses $C=3$ cross-attention blocks, $H=4$ heads, and a 512-dim feed-forward layer for $d=128$. After the final block and LayerNorm:
-$$\{\mathrm{CAR}(s,a_1),\dots,\mathrm{CAR}(s,a_L)\} \in \mathbb{R}^{L\times d}, \qquad \mathrm{CAR}(s,a_i) \neq \mathrm{CAR}(s,a_j) \;\text{for}\; a_i \neq a_j \tag{13}$$
-
-#### Table 3: Conventional state-centric vs. CAR action-centric formulation
-
-| Conventional                      | CAR                                               |
-|:--------------------------------- |:------------------------------------------------- |
-| $s \to R(s) \to \pi(\cdot\mid s)$ | $(s,a_i)\to \mathrm{CAR}(s,a_i)\to\pi(a_i\mid s)$ |
-| One state representation          | One representation per legal action               |
-| Action as output index            | Action as learned query                           |
-
----
-
-### 3.5 Policy Head
-
-The policy head maps each contextual action representation independently to a scalar logit via a two-layer MLP (hidden dim. 128, GELU, scalar output), followed by masked softmax over legal actions, with padded slots assigned $-\infty$ prior to normalization. Each action already carries a state-conditioned representation when it reaches the policy head; the head therefore performs scalar scoring rather than decoding from a single global state vector.
-
----
-
-### 3.6 CAR-Based Value Head
-
-The value function is derived from the same contextual action representations used by the policy. A learned scalar attention score is computed per legal action:
-$$u_i = w^\top \mathrm{CAR}(s,a_i), \qquad \alpha_i = \frac{\exp(u_i)}{\sum_{j=1}^L \exp(u_j)} \tag{14}$$
-
-and the global position representation is obtained via attention pooling:
-$$g(s) = \sum_{i=1}^{L} \alpha_i\, \mathrm{CAR}(s,a_i), \qquad V(s) = \tanh(\mathrm{MLP}(g(s))) \in [-1,1] \tag{15}$$
-
-The experimental configuration uses a three-layer MLP (hidden dim. 128, ReLU); padded action slots are masked to $-\infty$ before the pooling softmax.
-
----
-
-### 3.7 Search-Budget Conditioning and Search-Oriented Interface
-
-CAR is additionally conditioned on the computation available to MCTS, giving a conditional representation interface:
-$$(s, A(s), N) \;\longrightarrow\; \{\mathrm{CAR}(s,a_i;N)\}_{i=1}^{L} \;\longrightarrow\; \pi(\cdot\mid s,N),\, V(s,N) \tag{16}$$
-
-The same underlying position can therefore be represented differently depending on the amount of search that will follow, so the model is designed to provide an action-conditioned representation to a downstream search process whose budget is explicitly part of the model input.
-
----
-
-### 3.8 Integration with SL-MCTS
-
-CAR is trained within a supervised pipeline augmented with MCTS trajectories (SL-MCTS). During search-data generation, a position is searched at a sampled budget $N$, and intermediate search decisions are recorded at multiple checkpoints; candidate actions encountered during the trajectory are evaluated using Stockfish-based move-quality estimates $q(a_k)$, alongside a reference position value.
-
-For trajectory action $a_k$, the learning signal is based on an advantage:
-$$A_k = q(a_k) - V(s) \tag{17}$$
-
-normalized and clipped before use in the trajectory loss. Stockfish is used strictly as a move-quality evaluator, not as an imitation target: the system reinforces trajectory decisions that Stockfish confirms are good, rather than imitating Stockfish directly. The target policy takes the form:
-$$\pi^*(a) \propto \pi_{\mathrm{MCTS}}(a)\,\exp(2\,q(a)) \tag{18}$$
-
-The resulting learning loop is:
-$$\text{position} \longrightarrow \text{search} \longrightarrow \text{action-quality trajectory} \longrightarrow \text{CAR learning} \longrightarrow \text{improved representation} \longrightarrow \text{search}$$
-
-This connects the representation directly to search behavior: the model receives information about which actions were selected by search *and* the quality associated with those actions at different points in the trajectory. This motivates evaluating representation quality not only via static policy/value accuracy, but via the extent to which additional MCTS computation can exploit the learned action-conditioned representations.
-
----
-
-## 4. Experimental Setup
-
-### 4.1 Dataset
-
-Table 4 lists the source corpora; Table 5 the final sampled offline dataset composition (8 Parquet files, 3,955,978 positions). Filtering retained only normally terminated games with valid ELO fields and sanitized move notation; tactical puzzles were restricted to positions with $\le 24$ remaining pieces and puzzle rating $\ge 1400$.
-
-#### Table 4: Source corpora
-
-| Source                           | Size              | Role                      |
-|:-------------------------------- | -----------------:|:------------------------- |
-| **Lichess Standard Rated Games** | 1,742,732 games   | Main game-position source |
-| **Scanned game positions**       | 75,800,866        | Raw game corpus           |
-| **Lichess Tactical Puzzles**     | 6,014,381 puzzles | Tactical enrichment       |
-
-#### Table 5: Final sampled dataset composition
-
-| Component              | Positions     | Percentage |
-|:---------------------- | -------------:| ----------:|
-| **Game Positions**     | 3,640,996     | 92.04%     |
-| **Tactical Positions** | 314,982       | 7.96%      |
-| **Total**              | **3,955,978** | **100%**   |
-
----
-
-### 4.2 Phase-Aware Sampling
-
-Positions are sampled with Continuous Phase-Aware Weighted Reservoir Sampling (A-Res), modifying selection probability according to player ELO, game phase, piece count, ELO rarity, and game event type, with parameters $\alpha=0.15$, $\beta=1.5$, $\gamma=0.15$, $\delta=0.15$ (Table 6). The strategy deliberately enriches the dataset with stronger tactical middlegame and endgame positions while retaining broad opening diversity.
-
-#### Table 6: Empirical effect of phase-aware sampling on sampled player strength
-
-| Game Phase                    | Raw Elo | Sampled Elo | Shift      |
-|:----------------------------- | -------:| -----------:| ----------:|
-| **Early ($\ge 26$ pieces)**   | 1616.1  | 1592.0      | $-24.1$    |
-| **Middlegame (14–20 pieces)** | 1617.2  | **1774.5**  | **+157.3** |
-| **Endgame ($\le 10$ pieces)** | 1618.5  | **1670.0**  | **+51.5**  |
-
----
-
-### 4.3 Experimental Splits and Benchmark Filtering
-
-Table 7 lists dataset splits. The initial 1000-position active benchmark was filtered by removing 21 positions with invalid SAN, illegal moves, moves outside the 8,064-action vocabulary, or $\le 1$ legal move, leaving a final benchmark of **979 positions** used for all search-scaling and statistical evaluation.
-
-#### Table 7: Experimental splits
-
-| Dataset                  | Size                  | Purpose                     |
-|:------------------------ | ---------------------:|:--------------------------- |
-| **Full Offline Pool**    | 3,955,978             | Master dataset              |
-| **SL-MCTS Training**     | 20,000                | Search-trajectory training  |
-| **Scale Testing**        | 10k / 30k / 40k / 50k | Dataset scalability         |
-| **Validation Holdout**   | $\sim 455,000$        | General validation          |
-| **Representation Probe** | 31,538                | CAR representation analysis |
-| **Attention Diagnostic** | 1,920                 | Attention analysis          |
-| **Active Benchmark**     | **979**               | Final search evaluation     |
-
----
-
-### 4.4 Stockfish Configuration
-
-Stockfish is used as a decision-quality evaluator, not a direct supervised teacher (Table 8). Common settings: 1 thread, 16 MB hash, value normalization $\tanh(\mathrm{cp}/400)$, mate scores clipped to $\pm 1$.
-
-#### Table 8: Stockfish configuration by use case
-
-| Configuration              | Depth | Multi-PV |
-|:-------------------------- | -----:| --------:|
-| **Trajectory Evaluation**  | 5     | 16       |
-| **Dataset Encoding**       | 7     | 5        |
-| **Representation Probing** | 8     | 1        |
-
----
-
-### 4.5 MCTS Configuration
-
-MCTS uses the FastMCTS engine with 12 CPU workers, search budgets $N \in \{0, 25, 50, 100, 200, 400\}$, $c_{\mathrm{puct}} = 1.25$, disabled root Dirichlet noise, selection temperature 1.0, greedy ($T=0$) evaluation, and disabled mate search. The PUCT selection rule is:
-$$U(s,a) = c_{\mathrm{puct}}\, P(s,a) \,\frac{\sqrt{\sum_b N(s,b)}}{1 + N(s,a)} \tag{19}$$
-
----
-
-### 4.6 Models Compared
-
-We compare **Epoch 0 (Baseline)** — an early representation before search-trajectory distillation — against **Epoch 5 (CAR)** — the fully converged CAR representation after SL-MCTS training. Both models share identical architecture capacity (Table 9), isolating the effect of search-trajectory representation learning rather than model size.
-
-#### Table 9: Controlled architecture capacity shared by both models
-
-| Component                  | Configuration |
-|:-------------------------- | -------------:|
-| Representation dimension   | 128           |
-| ResNet blocks              | 6             |
-| Move self-attention layers | 2             |
-| Cross-attention blocks     | 3             |
-| Action representation      | CAR           |
-| Action vocabulary          | 8,064         |
-
----
-
-### 4.7 Evaluation Metrics
-
-Raw policy accuracy (Top-1/3/5) is measured at $N=0$; MCTS accuracy at $N\in\{25,50,100,200,400\}$. **Search Gain** is $\Delta(N) = \mathrm{Top1}_{\mathrm{MCTS}}(N) - \mathrm{Top1}_{\mathrm{raw}}$. A **Save** occurs when the raw policy is wrong but MCTS becomes correct; a **Hurt** occurs when the raw policy is correct but MCTS becomes wrong:
-$$P(\mathrm{Fix}\mid\mathrm{Wrong}) = \frac{\mathrm{Saves}}{N_{\mathrm{pos}} - \mathrm{RawCorrect}}, \qquad P(\mathrm{Hurt}\mid\mathrm{Correct}) = \frac{\mathrm{Hurts}}{\mathrm{RawCorrect}} \tag{20}$$
-
-**Net Gain** is $\mathrm{Saves} - \mathrm{Hurts}$, with $\mathrm{NetGain\%} = \Delta(N)$. The central comparative metric, **Net Extraction Advantage**, is:
-$$\mathrm{ExtractionAdvantage}(N) = \Delta_{\mathrm{CAR}}(N) - \Delta_{\mathrm{Baseline}}(N) \tag{21}$$
-
-measuring whether CAR allows search to extract more useful computation than the baseline.
-
----
-
-## 5. Results
-
-### 5.1 Raw Policy and Value Results ($N=0$)
-
-Table 10 reports static policy and value quality. CAR improves raw Top-1 accuracy from 9.70% to 17.06% (+7.35 pp) and Top-5 from 33.20% to 47.09% (+13.89 pp), while NLL decreases from 3.3021 to 2.9837. Inference overhead is negligible (5.3 ms vs. 5.2 ms per position). The CAR value head exhibits a substantially larger dynamic range (std. 0.78 vs. 0.41).
-
-#### Table 10: Raw policy and value performance at $N=0$
-
-| Metric                   | Baseline        | CAR             | Difference   |
-|:------------------------ | ---------------:| ---------------:| ------------:|
-| **Top-1 Accuracy**       | 9.70%           | **17.06%**      | +7.35 pp     |
-| **Top-3 Accuracy**       | 24.00%          | **34.63%**      | +10.63 pp    |
-| **Top-5 Accuracy**       | 33.20%          | **47.09%**      | +13.89 pp    |
-| **Mean Policy Entropy**  | 2.952           | 2.855           | $-0.097$     |
-| **Cross-Entropy / NLL**  | 3.3021          | **2.9837**      | $-0.3184$    |
-| **Value Mean $\pm$ Std** | $0.10 \pm 0.41$ | $0.11 \pm 0.78$ | Higher range |
-| **Inference Latency**    | 5.2 ms/pos      | 5.3 ms/pos      | +0.1 ms      |
-
----
-
-### 5.2 CAR Representation Probing
-
-Probing 31,538 CAR vectors (1000 simulated games, 10–40 ply rollouts) shows that CAR embeddings contain information about move quality, but exact move ranking is not directly recoverable through a simple linear mapping (Table 11). The strongest probe result is for $\mathrm{Eval}>0$, where an MLP probe reaches 78.2% vs. a 69.5% majority baseline. Probe failure on exact best-move prediction suggests fine-grained action ranking remains dependent on the nonlinear policy mechanism and downstream search.
-
-#### Table 11: Linear and non-linear probing of CAR representations
-
-| Target                               | Majority | Linear | $\Delta$ Lin. | MLP       | $\Delta$ MLP | Outcome          |
-|:------------------------------------ | --------:| ------:| -------------:| ---------:| ------------:|:---------------- |
-| **Move Quality ($\mathrm{Eval}>0$)** | 69.5%    | 74.0%  | +4.5 pp       | **78.2%** | **+8.7 pp**  | Success          |
-| **Top-5 Candidate Move**             | 84.1%    | 77.9%  | $-6.2$ pp     | 82.8%     | $-1.3$ pp    | Search-dependent |
-| **Best Engine Move**                 | 96.7%    | 85.4%  | $-11.3$ pp    | 96.2%     | $-0.5$ pp    | Search-dependent |
-
----
-
-### 5.3 MCTS Search Scaling
-
-Table 12 and Figure 2 show CAR accuracy at every tested budget. The CAR–baseline gap widens from +7.35 pp at $N=0$ to **+14.71 pp at $N=400$**, and the advantage is statistically significant at every budget (paired McNemar test; 95% bootstrap CIs exclude zero).
-
-#### Table 12: Search scaling: Top-1 accuracy vs. search budget, with 95% paired bootstrap CI and McNemar $p$-value
-
-| Simulations $N$ | Baseline | CAR        | Diff.         | 95% Bootstrap CI | McNemar $p$             |
-| ---------------:| --------:| ----------:| -------------:|:----------------:|:-----------------------:|
-| **0**           | 9.70%    | **17.06%** | +7.35 pp      | [+4.70, +10.32]  | $7.5\times10^{-7}$      |
-| **25**          | 11.95%   | **21.65%** | +9.70 pp      | [+6.74, +12.56]  | $8.7\times10^{-10}$     |
-| **50**          | 12.16%   | **23.70%** | +11.54 pp     | [+8.38, +14.51]  | $3.5\times10^{-13}$     |
-| **100**         | 13.69%   | **24.21%** | +10.52 pp     | [+7.35, +13.48]  | $1.2\times10^{-10}$     |
-| **200**         | 14.81%   | **26.56%** | +11.75 pp     | [+8.58, +15.02]  | $6.2\times10^{-12}$     |
-| **400**         | 14.40%   | **29.11%** | **+14.71 pp** | [+11.54, +17.77] | **$7.5\times10^{-18}$** |
-
-```
-Top-1 Accuracy (%) vs. MCTS Simulations:
-30% |                                      * CAR (29.11%)
-25% |                     *-------*-------*
-20% |             *-------*
-15% |     *-------*                       o Baseline (14.40%)
-10% |  *--o-------o-------o-------o-------o
- 5% |_________________________________________
-      N=0   N=25   N=50   N=100   N=200   N=400
-```
-
-*Figure 2: (a) CAR maintains a substantial Top-1 accuracy advantage at every search budget, widening from +7.35 pp at $N=0$ to +14.71 pp at $N=400$. (b) CAR extracts more decision quality per unit of additional search: the baseline saturates and slightly regresses after $N=200$, whereas CAR continues improving through $N=400$.*
-
----
-
-### 5.4 Search Scaling Law
-
-We fit the descriptive scaling model $\Delta(N) = \alpha \cdot \log_2(1+\beta N)$ to both models (Table 13, Figure 3). CAR's fitted scaling-capacity parameter $\alpha$ is approximately $2.47\times$ that of the baseline ($1.9394$ vs. $0.7854$, $\alpha_{\mathrm{CAR}}/\alpha_{\mathrm{Base}} \approx 2.47$). The baseline begins to saturate and slightly degrade after $N=200$, whereas CAR continues improving through $N=400$.
-
-#### Table 13: Fitted search-scaling law $\Delta(N) = \alpha \log_2(1+\beta N)$
-
-| Model        | $\alpha$   | $\beta$ | $R^2$      |
-|:------------ | ----------:| -------:| ----------:|
-| **CAR**      | **1.9394** | 0.1583  | **0.9876** |
-| **Baseline** | 0.7854     | 0.2469  | 0.9427     |
-
-```
-Search Gain Δ(N) (%) Logarithmic Fits:
-14% |                                      ● CAR (12.05%, α=1.9394)
-12% |                               .-'""
-10% |                       .·'""  ● (9.50%)
- 8% |               .·'""  ● (7.15%)
- 6% |       .·'""  ● (6.64%)
- 4% |  .·'""   ■ (2.25%-5.11%)             ■ Baseline (4.70%, α=0.7854)
- 2% | '·.................................-·' (saturates/regresses)
- 0% |_________________________________________
-      N=0   N=25   N=50   N=100   N=200   N=400
-```
-
-*Figure 3: Fitted logarithmic search-scaling curves $\Delta(N)=\alpha\log_2(1+\beta N)$. CAR's scaling coefficient $\alpha$ is $2.47\times$ the baseline's, and CAR does not exhibit the baseline's high-budget saturation/regression.*
-
----
-
-### 5.5 Error Correction: Saves vs. Hurts
-
-Table 14 and Figure 4 decompose search decisions into Saves (MCTS corrects an initially wrong decision) and Hurts (MCTS overrides an initially correct decision). At $N=400$, CAR produces 181 Saves vs. 63 Hurts (+118 net corrected positions), compared to 105 Saves vs. 59 Hurts (+46 net) for the baseline — CAR simultaneously recovers more wrong priors *and* destroys fewer correct ones.
-
-#### Table 14: Error correction dynamics across search budgets
-
-| $N$ | Model    | Saves   | $P(\mathrm{Fix}\mid\mathrm{Wrong})$ | Hurts  | $P(\mathrm{Hurt}\mid\mathrm{Correct})$ | Net      | Net Gain    |
-| ---:|:-------- | -------:| -----------------------------------:| ------:| --------------------------------------:| --------:| -----------:|
-| 50  | Baseline | 75      | 8.48%                               | 51     | 53.68%                                 | +24      | +2.45%      |
-| 50  | **CAR**  | **105** | **12.93%**                          | **40** | **23.95%**                             | **+65**  | **+6.64%**  |
-| 100 | Baseline | 89      | 10.07%                              | 50     | 52.63%                                 | +39      | +3.98%      |
-| 100 | **CAR**  | **124** | **15.27%**                          | **54** | **32.34%**                             | **+70**  | **+7.15%**  |
-| 200 | Baseline | 107     | 12.10%                              | 57     | 60.00%                                 | +50      | +5.11%      |
-| 200 | **CAR**  | **150** | **18.47%**                          | **57** | **34.13%**                             | **+93**  | **+9.50%**  |
-| 400 | Baseline | 105     | 11.88%                              | 59     | 62.11%                                 | +46      | +4.70%      |
-| 400 | **CAR**  | **181** | **22.29%**                          | **63** | **37.72%**                             | **+118** | **+12.05%** |
-
-```
-Decisions Breakdown at N=400:
-       Saves (MCTS fixed wrong prior)        Hurts (MCTS broke correct prior)     Net Corrections
-CAR:      [████████████████████ 181]            [███████ 63]                        [+118]
-Baseline: [███████████ 105]                     [██████ 59]                         [+46]
-```
-
-*Figure 4: Saves, Hurts, and Net Correction for baseline vs. CAR at $N=50$ and $N=400$. CAR both recovers more initially wrong decisions and preserves more initially correct ones.*
-
----
-
-### 5.6 Matched-Confidence Control
-
-To determine whether CAR's search advantage is simply caused by a stronger initial policy, the 979 positions were split into five raw-confidence quintiles by the model's maximum prior probability (Table 15). At Q2, CAR achieves +11.22% search gain vs. +1.53% for the baseline (+9.69 pp differential). In the highest-confidence group (Q5), the baseline exhibits *negative* search utility ($-1.02\%$) while CAR retains positive utility ($+4.08\%$), indicating that additional search can actively degrade highly confident baseline decisions while CAR's advantage is not explained solely by starting confidence.
-
-#### Table 15: Search gain by raw-confidence quintile ($N=50$)
-
-| Quintile         | Count | Baseline Gain | CAR Gain    | Difference   |
-|:---------------- | -----:| -------------:| -----------:| ------------:|
-| **Q1 — Lowest**  | 196   | +5.10%        | +7.65%      | +2.55 pp     |
-| **Q2 — Low**     | 196   | +1.53%        | **+11.22%** | **+9.69 pp** |
-| **Q3 — Medium**  | 195   | +0.51%        | +5.64%      | +5.13 pp     |
-| **Q4 — High**    | 196   | +6.12%        | +4.59%      | $-1.53$ pp   |
-| **Q5 — Highest** | 196   | $-1.02\%$     | **+4.08%**  | **+5.10 pp** |
-
----
-
-### 5.7 Robustness Across Elo and Game Phase
-
-Table 16 and Table 17 show that the search benefit is not restricted to a single player-strength regime or a single game phase (opening, middlegame, endgame), all measured at $N=50$.
-
-#### Table 16: Robustness across player strength ($N=50$)
-
-| Elo Group               | $N_{\mathrm{pos}}$ | Raw    | MCTS   | Gain         | Net     |
-|:----------------------- | ------------------:| ------:| ------:| ------------:| -------:|
-| **Beginner (<1400)**    | 146                | 21.92% | 24.66% | +2.74 pp     | +4      |
-| **Club (1400–1700)**    | 414                | 16.67% | 24.88% | **+8.21 pp** | **+34** |
-| **Expert (1700–2000)**  | 264                | 17.05% | 23.86% | +6.82 pp     | +18     |
-| **Master ($\ge 2000$)** | 155                | 13.55% | 19.35% | +5.81 pp     | +9      |
-
-#### Table 17: Robustness across game phase ($N=50$)
-
-| Phase          | $N_{\mathrm{pos}}$ | Raw    | MCTS   | Gain         | Net |
-|:-------------- | ------------------:| ------:| ------:| ------------:| ---:|
-| **Opening**    | 211                | 17.54% | 23.70% | +6.16 pp     | +13 |
-| **Middlegame** | 441                | 18.82% | 24.94% | +6.12 pp     | +27 |
-| **Endgame**    | 327                | 14.37% | 22.02% | **+7.65 pp** | +25 |
-
----
-
-### 5.8 Statistical Validation
-
-All models are evaluated on the same 979 positions with identical seeds and identical MCTS simulation sequences (paired per-position comparison). We compute 1,000 paired bootstrap resamples (seed 42, sampling with replacement, 95% CIs); all reported CIs for CAR's advantage exclude zero (Table 12). A McNemar test on paired correctness outcomes at $N=400$ gives:
-$$\chi^2 = 74.09, \qquad p = 7.5\times10^{-18}$$
-providing strong evidence that CAR and baseline do not have equivalent marginal decision performance.
-
----
-
-### 5.9 Cross-Attention Analysis
-
-Cross-attention was analyzed across 1,920 positions using four attention heads per layer (Table 18). Maximum theoretical entropy over 64 board squares is $\ln(64)\approx 4.159$ nats. The mean *Contextualization Gain* — the geometric displacement between raw move representations and their board-contextualized CAR representations — is $0.4056$ ($\approx 40.56\%$). The strongest specialization appears in Layer 2, Head 3, where attention entropy decreases to **2.618 nats**, indicating more focused attention over tactically relevant board locations (Figure 5).
-
-#### Table 18: Layerwise cross-attention entropy (nats)
-
-| Interactor Layer | Head 0 | Head 1 | Head 2 | Head 3    | Layer Avg. |
-|:---------------- | ------:| ------:| ------:| ---------:| ----------:|
-| **Layer 0**      | 3.135  | 3.367  | 3.240  | 3.270     | 3.253      |
-| **Layer 1**      | 3.363  | 3.051  | 3.269  | 3.250     | 3.233      |
-| **Layer 2**      | 3.271  | 3.071  | 3.314  | **2.618** | **3.068**  |
-
-*Figure 5: Cross-attention entropy per Interactor layer/head, out of a maximum of $\ln(64)\approx4.159$ nats. Layer 2, Head 3 shows the strongest specialization (2.618 nats).*
-
----
-
-### 5.10 Summary of Main Empirical Results
-
-#### Table 19: Main empirical results summary
-
-| Result                    | Baseline | CAR    | Improvement      |
-|:------------------------- | --------:| ------:| ----------------:|
-| **Static Top-1**          | 9.70%    | 17.06% | **+7.35 pp**     |
-| **Static Top-5**          | 33.20%   | 47.09% | **+13.89 pp**    |
-| **MCTS Top-1 @ 400**      | 14.40%   | 29.11% | **+14.71 pp**    |
-| **Search Gain @ 400**     | +4.70%   | 12.05% | **+7.35 pp**     |
-| **Saves @ 400**           | 105      | 181    | **+76**          |
-| **Hurts @ 400**           | 59       | 63     | +4               |
-| **Net Corrections @ 400** | +46      | +118   | **+72**          |
-| **Scaling $\alpha$**      | 0.7854   | 1.9394 | **$2.47\times$** |
-| **Inference Latency**     | 5.2 ms   | 5.3 ms | +0.1 ms          |
-
----
-
-## 6. Discussion
-
-### 6.1 Core Scientific Interpretation
-
-The central result is not simply that CAR predicts better moves. The stronger result is that CAR provides a representation from which MCTS can extract more useful decision improvement as additional computation becomes available. Evidence comes from three complementary observations:
-
-1. **Search Gain** — CAR gains more from MCTS at every tested budget;
-2. **Scaling** — CAR's search gain increases more strongly with budget, with a $2.47\times$ larger fitted scaling coefficient and no high-budget saturation/regression;
-3. **Error Correction** — CAR allows MCTS to recover more wrong priors while destroying fewer correct ones.
-
-Together, these support the interpretation that the CAR representation is more *compatible with downstream search*.
-
-### 6.2 Recommended Narrative
-
-**Primary claim:** CAR improves the searchability of neural representations.  
-**Supporting evidence:**
-
-- Raw policy quality (CAR starts stronger);
-- Search gain (CAR extracts more improvement from MCTS);
-- The scaling law (CAR benefits more systematically from additional computation);
-- Saves/Hurts dynamics (CAR corrects more errors while preserving more correct priors);
-- The matched-confidence control (the search advantage is not explained solely by stronger initial confidence);
-- Elo/phase robustness (the effect persists across different position distributions).
-
-This is the main conceptual link between **CAR $\to$ SL-MCTS $\to$ search utility**: *representation quality should be evaluated not only by what a model predicts before search, but by how effectively search can exploit the representation when additional computation is available.*
-
-### 6.3 Limitations
-
-Results are reported on a single held-out benchmark of 979 chess positions and a specific SL-MCTS training recipe with Stockfish as the quality evaluator; generalization to other games, larger action vocabularies, and self-play (rather than supervised) training regimes remains to be established. Linear/MLP probing indicates that CAR embeddings encode move-quality information but not exact move ranking, suggesting some of CAR's benefit is realized only in conjunction with the downstream search procedure rather than in the raw representation alone.
-
----
-
-## 7. Conclusion
-
-We introduced Contextual Action Representation (CAR), an action-centric framework in which each legal chess move is explicitly embedded and cross-attended against a shared board representation, producing a distinct, state-conditioned representation per candidate action rather than an implicit output index of a state-level policy head. Trained within a search-aware SL-MCTS pipeline that conditions the representation on the search budget and on Stockfish-derived move-quality trajectories, CAR improves static Top-1 accuracy by +7.35 pp and, more importantly, widens its advantage over a matched-capacity baseline as search computation increases, reaching +14.71 pp at 400 MCTS simulations with a $2.47\times$ larger fitted search-scaling coefficient. CAR simultaneously corrects more initially wrong decisions and destroys fewer correct ones than the baseline at every tested budget, and this advantage persists across confidence quintiles, Elo bands, and game phases. These results support evaluating neural game-playing representations by their *searchability* — their capacity to convert additional computation into decision improvement — rather than by static policy accuracy alone.
-
----
-
-## 8. Codebase Implementation Mapping
-
-| Paper Concept / Equation                      | Codebase Implementation                                                                                                                                      | Description                                                                                                     |
-|:--------------------------------------------- |:------------------------------------------------------------------------------------------------------------------------------------------------------------ |:--------------------------------------------------------------------------------------------------------------- |
-| **Board Encoder** (Eq. 6–8)                   | [`model/board_encoder.py`](model/board_encoder.py)                                                                           | 18-channel board tensor, ELO/budget embedding broadcast, 6 ResNet blocks, square tokens                         |
-| **Multi-Space Move Encoder** (Eq. 9, Tab. 2)  | [`model/move_encoder.py`](model/move_encoder.py)                                                                             | Tactical ($d_\tau=56$), Positional ($d_\rho=32$), Structural ($d_\sigma=20$), Semantic ($d_\mu=20$) + MLP Mixer |
-| **Cross-Attention Interactor** (Eq. 10–13)    | [`model/interactor.py`](model/interactor.py)                                                                                 | Candidate actions as Queries ($Q$), Board tokens as Keys/Values ($K, V$), 3 cross-attention blocks              |
-| **Full Network Architecture** (Fig. 1)        | [`model/contextual_policy.py`](model/contextual_policy.py)                                                                   | ContextualPolicyNet coordinating encoders, interactor, and heads                                                |
-| **Policy & Value Heads** (Eq. 4–5, 14–15)     | [`model/policy_heads.py`](model/policy_heads.py)                                                                             | Independent action logit mapping & attention-pooled position value function                                     |
-| **SL-MCTS Search-Aware Training** (Eq. 16–18) | [`model/sl/async_mcts.py`](model/sl/async_mcts.py)                                                                           | Search trajectory generation, Stockfish advantage calculations ($A_k = q(a_k) - V(s)$)                          |
-| **Fast C++ MCTS Engine** (Eq. 19)             | [`core/chess_env.cpp`](core/chess_env.cpp), [`core/bindings.cpp`](core/bindings.cpp)                                         | Parallel C++ PUCT tree search engine (`fast_core.so`)                                                           |
-
----
-
-## References
-
-1. **D. Silver et al.** Mastering the game of Go without human knowledge / Mastering Chess and Shogi by Self-Play (AlphaZero). *arXiv*, 2017–2018.
-2. **I. Danihelka et al.** Policy improvement by planning with Gumbel (Gumbel AlphaZero). 2022.
-3. **T.-R. Wu et al.** MiniZero: Comparative analysis of AlphaZero and MuZero on Go, Othello, and Atari games. 2024.
-4. **C. Ju et al.** ResTNet: Residual Transformer Network for AlphaZero-style game-playing agents. IJCAI, 2025.
-5. **B. Monroe, N. Chalmers.** Chessformer: A Transformer-based representation for chess. *arXiv*, 2024.
-6. **Y. Liu et al.** CtrlFormer: Transformer-guided Monte Carlo Tree Search. UAI, 2024.
-
----
+The benchmark requires the native `fast_core` extension, the held-out Parquet dataset and the corresponding TorchScript checkpoints. The current repository does not include these artifacts or the `setup_fast_core.py` build entry point referenced by `rebuild_fast_core.sh`; the evaluation is therefore not fully reproducible from a fresh clone alone.
 
 ## Citation
 
 ```bibtex
-@article{fathy2026contextual,
-  title={Contextual Action Representation: Search-Aware, Action-Centric Representations for Monte Carlo Tree Search},
-  author={Fathy, Muhammad},
-  year={2026}
+@misc{fathy2026contextual,
+  title  = {Contextual Action Representation: Search-Aware, Action-Centric Representations for Monte Carlo Tree Search},
+  author = {Fathy, Muhammad},
+  year   = {2026},
+  url    = {https://github.com/fthyco/CAR}
 }
 ```
