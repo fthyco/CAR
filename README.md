@@ -1,12 +1,17 @@
 # CAR — Neural Representations Through the Lens of Search
 
-Study how action-conditioned readouts shape the representations learned by the same residual CNN, and whether these representations support downstream search.
+CAR studies how the way neural representations are used during training shapes what a shared residual CNN learns and how its representations support downstream search.
 
-- Local: shared square-pair action constructor and MLP.
-- Global: add an action-independent board context using the same attention parameters as CAR.
-- CAR: action-specific board cross-attention.
-- Identical board encoder, board-derived value head, position encoding and PUCT.
-- Frozen encoder transfer: fit identical fresh readouts to the learned CNNs.
-- The initial experiment uses common Stockfish supervision; search-derived learning is a later controlled factor, not an implemented feature of the new core.
+The core provides three policy readouts: Local (square-pair features), Global (shared board context), and CAR (action-conditioned cross-attention), with a shared board encoder, value head, position encoding and PUCT search. The training and evaluation interfaces also support frozen-encoder comparisons.
 
-The original system remains in main and Git history. This branch is the simplified reusable research core.
+## Repository
+
+- `car_v2/`: model, encoding, evaluation, training and search.
+- `tests/`: core representation, interface and search correctness tests.
+- [`experiment`](https://github.com/fthyco/CAR/tree/experiment): experimental protocols and reproducibility code for the completed research campaign.
+
+## Dependencies
+
+Python 3.12, PyTorch and python-chess. To run the core tests, install pytest and run `python -m pytest -q`.
+
+The [P2–P8 campaign](https://github.com/fthyco/CAR/actions/runs/48051374352) and its [evidence artifact](https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16219197157) are separate from the reusable core. Workflow artifacts are subject to GitHub retention limits.
