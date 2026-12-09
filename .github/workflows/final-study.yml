@@ -1,14 +1,14 @@
-name: CAR checkpoint study
+name: CAR final research archive
 on:
   push:
     branches: [checkpoint-study]
-    paths: ['experiments/checkpoint_study.py','.github/workflows/checkpoint-study.yml']
+    paths: ['experiments/final_study.py','.github/workflows/final-study.yml']
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: car-checkpoint-study
+  group: car-final-study
   cancel-in-progress: false
 env:
   OMP_NUM_THREADS: '1'
@@ -42,15 +42,23 @@ jobs:
           path: confirmation
           run-id: 48051374352
           github-token: ${{ github.token }}
-      - run: python -u -m experiments.checkpoint_study --mode smoke --models models --confirmation confirmation --seed 42 --engine /usr/games/stockfish --out smoke.json
-  geometry:
+      - uses: actions/download-artifact@v4
+        with:
+          name: shared-development-data
+          path: development
+          run-id: 48036750394
+          github-token: ${{ github.token }}
+      - run: python -u -m experiments.final_study --mode smoke --models models --confirmation confirmation --development development --seed 42 --engine /usr/games/stockfish --out smoke
+  extract:
     needs: verify
     runs-on: ubuntu-24.04
+    timeout-minutes: 180
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 4
       matrix:
-        seed: [42, 123, 456]
+        seed: [42,123,456]
+        kind: [Local,Global,CAR,CAR-Stop]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -61,8 +69,8 @@ jobs:
           pip install numpy python-chess==1.999
       - uses: actions/download-artifact@v4
         with:
-          pattern: study-*-${{ matrix.seed }}
-          path: models
+          name: study-${{ matrix.kind }}-${{ matrix.seed }}
+          path: models/study-${{ matrix.kind }}-${{ matrix.seed }}
           run-id: 48051374352
           github-token: ${{ github.token }}
       - uses: actions/download-artifact@v4
@@ -71,11 +79,18 @@ jobs:
           path: confirmation
           run-id: 48051374352
           github-token: ${{ github.token }}
-      - run: python -u -m experiments.checkpoint_study --mode geometry --models models --confirmation confirmation --seed ${{ matrix.seed }} --out geometry.json
+      - uses: actions/download-artifact@v4
+        with:
+          name: shared-development-data
+          path: development
+          run-id: 48036750394
+          github-token: ${{ github.token }}
+      - run: python -u -m experiments.final_study --mode extract --models models --confirmation confirmation --development development --seed ${{ matrix.seed }} --kind ${{ matrix.kind }} --out rep
       - uses: actions/upload-artifact@v4
         with:
-          name: temporal-geometry-${{ matrix.seed }}
-          path: geometry.json
+          name: final-rep-${{ matrix.seed }}-${{ matrix.kind }}
+          path: rep/
+          compression-level: 0
           retention-days: 90
   search:
     needs: verify
@@ -83,10 +98,10 @@ jobs:
     timeout-minutes: 330
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: 8
       matrix:
-        seed: [42, 123, 456]
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+        seed: [42,123,456]
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -109,15 +124,22 @@ jobs:
           path: confirmation
           run-id: 48051374352
           github-token: ${{ github.token }}
-      - run: python -u -m experiments.checkpoint_study --mode search --models models --confirmation confirmation --seed ${{ matrix.seed }} --shard ${{ matrix.shard }} --engine /usr/games/stockfish --out search.json
+      - run: python -u -m experiments.final_study --mode search --models models --confirmation confirmation --seed ${{ matrix.seed }} --shard ${{ matrix.shard }} --engine /usr/games/stockfish --out traces
       - uses: actions/upload-artifact@v4
         with:
-          name: temporal-search-${{ matrix.seed }}-${{ matrix.shard }}
-          path: search.json
+          name: final-traces-${{ matrix.seed }}-${{ matrix.shard }}
+          path: traces/
+          compression-level: 0
           retention-days: 90
-  report:
-    needs: [geometry, search]
+  analyze:
+    needs: [extract,search]
     runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        seed: [42,123,456]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -128,11 +150,37 @@ jobs:
           pip install numpy python-chess==1.999
       - uses: actions/download-artifact@v4
         with:
-          pattern: temporal-*
-          path: collected
-      - run: python -u -m experiments.checkpoint_study --mode aggregate --collected collected --out checkpoint-evidence.json
+          pattern: final-rep-${{ matrix.seed }}-*
+          path: rep
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: final-traces-${{ matrix.seed }}-*
+          path: traces
+      - run: python -u -m experiments.final_study --mode analyze --repdir rep --searchdir traces --seed ${{ matrix.seed }} --out seed-analysis.json
       - uses: actions/upload-artifact@v4
         with:
-          name: checkpoint-evidence
-          path: checkpoint-evidence.json
+          name: final-analysis-${{ matrix.seed }}
+          path: seed-analysis.json
+          retention-days: 90
+  report:
+    needs: analyze
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy python-chess==1.999
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: final-analysis-*
+          path: collected
+      - run: python -u -m experiments.final_study --mode aggregate --collected collected --out final-evidence.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-evidence
+          path: final-evidence.json
           retention-days: 90
