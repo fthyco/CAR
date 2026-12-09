@@ -1,0 +1,104 @@
+name: CAR policy-value intervention
+on:
+  push:
+    branches: [checkpoint-study]
+    paths: ['experiments/policy_value_study.py','.github/workflows/policy-value-study.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: car-policy-value-study
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install pytest numpy python-chess==1.999
+          python -m compileall -q car_v2 experiments tests
+          python -m pytest -q
+          sudo apt-get update
+          sudo apt-get install -y stockfish=16-1build1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: study-*-42
+          path: models
+          run-id: 48051374352
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: confirmation-data
+          path: confirmation
+          run-id: 48051374352
+          github-token: ${{ github.token }}
+      - run: python -u -m experiments.policy_value_study --mode smoke --models models --confirmation confirmation --seed 42 --engine /usr/games/stockfish --out smoke.json
+  search:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        seed: [42, 123, 456]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy python-chess==1.999
+          sudo apt-get update
+          sudo apt-get install -y stockfish=16-1build1
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: study-*-${{ matrix.seed }}
+          path: models
+          run-id: 48051374352
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: confirmation-data
+          path: confirmation
+          run-id: 48051374352
+          github-token: ${{ github.token }}
+      - run: python -u -m experiments.policy_value_study --mode search --models models --confirmation confirmation --seed ${{ matrix.seed }} --shard ${{ matrix.shard }} --engine /usr/games/stockfish --out cross.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: policy-value-${{ matrix.seed }}-${{ matrix.shard }}
+          path: cross.json
+          retention-days: 90
+  report:
+    needs: search
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install numpy python-chess==1.999
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: policy-value-*
+          path: collected
+      - run: python -u -m experiments.policy_value_study --mode aggregate --collected collected --out policy-value-evidence.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: policy-value-evidence
+          path: policy-value-evidence.json
+          retention-days: 90
