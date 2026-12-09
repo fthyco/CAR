@@ -1,6 +1,7 @@
 """Raw representation and search capture; all scientific aggregation is offline."""
 import argparse
 import gzip
+from hashlib import sha256
 import json
 from dataclasses import asdict
 from pathlib import Path
@@ -177,7 +178,7 @@ def extract(root,seed,kind,train,rows,out,small=False):
     np.savez_compressed(out/"labels.npz",train_global=yt[0].numpy(),train_local=yt[1].numpy(),eval_global=yv[0].numpy(),eval_local=yv[1].numpy())
     write_json(out/"rows.json",{"schema":SCHEMA,"seed":seed,"kind":kind,"train":rows_meta(train),"eval":rows_meta(rows)})
     for k,m,t in model_specs():
-        if k!=kind or (small and t not in (0,8000)):continue
+        if k!=kind:continue
         model,r=checked_model(root,seed,k,t,m=="frozen")
         if k=="CAR-Stop" and m=="native":stop_attention_gradient(model)
         vals=capture(model,rows,True)
@@ -219,10 +220,13 @@ def reference(e,engine,nodes):
         quality[a]=info["score"].pov(b.turn).wdl(model="sf",ply=b.ply()).expectation()
     return {"reference":ref,"quality":quality}
 
+def trace_filename(sample_id):
+    # Sample IDs are full Lichess URLs plus ply, not filesystem names.
+    return sha256(sample_id.encode('utf-8')).hexdigest()+'.jsonl.gz'
+
 def search_capture(root,seed,rows,engine,out,small=False):
     out.mkdir(parents=True,exist_ok=True)
     specs=arm_specs()
-    if small:specs=[x for x in specs if x[0].endswith("/8000") or x[0].endswith("/0")]
     providers={}
     for k,m,t in model_specs():
         key=model_key(k,m,t)
@@ -231,7 +235,8 @@ def search_capture(root,seed,rows,engine,out,small=False):
         providers[key]=CARAdapter(model,key)
     for e in rows:
         # Stream one arm at a time: no all-tree in-memory archive.
-        path=out/f"{e.sample_id}.jsonl.gz"
+        path=out/trace_filename(e.sample_id)
+        if path.exists():raise ValueError("Duplicate trace filename")
         with gzip.open(path,"wt",compresslevel=4) as f:
             def emit(obj):f.write(json.dumps(obj,allow_nan=False,separators=(",",":"))+"\n")
             emit({"type":"root","schema":SCHEMA,"seed":seed,"source_run":SOURCE_RUN,"source_commit":SOURCE_COMMIT,
@@ -319,7 +324,7 @@ def analyze_seed(repdir,searchdir,seed):
     for path in sorted(searchdir.rglob("*.jsonl.gz")):
         with gzip.open(path,"rt") as f:
             root=json.loads(next(f));sid=root["position"]["sample_id"]
-            if root["seed"]!=seed or root["source_run"]!=SOURCE_RUN or sid in positions:raise ValueError("Search identity")
+            if root["seed"]!=seed or root["source_run"]!=SOURCE_RUN or root["source_commit"]!=SOURCE_COMMIT or sid in positions or path.name!=trace_filename(sid):raise ValueError("Search identity")
             arms={}
             for line in f:
                 a=json.loads(line)
@@ -399,14 +404,18 @@ def main():
         if a.mode=="extract":extract(a.models,a.seed,a.kind,train,representation_rows(rows),a.out);return
         # Real saved-checkpoint test; compare trace and extracted outputs.
         evalrows=representation_rows(rows)[:2]
-        extract(a.models,a.seed,"CAR-Stop",train[:2],evalrows,a.out/"rep",True)
+        for k in KINDS:
+            extract(a.models,a.seed,k,train[:2],evalrows,a.out/"rep"/k,True)
+        g,ck,features=analyze_rep(a.out/"rep",{e.sample_id for e in evalrows})
+        assert len(g)==49 and len(ck)==198 and len(features)==49
         with chess.engine.SimpleEngine.popen_uci(str(a.engine)) as eng:
             eng.configure({"Threads":1,"Hash":32})
             n=search_capture(a.models,a.seed,evalrows[:1],eng,a.out/"search",True)
         path=next((a.out/"search").glob("*.gz"))
         with gzip.open(path,"rt") as f:
             root=json.loads(next(f));arms=[json.loads(l) for l in f]
-        assert len(arms)==n and all(len(x["events"])==2 for x in arms)
+        assert len(arms)==n==73 and all(len(x["events"])==2 for x in arms)
+        assert path.name==trace_filename(root["position"]["sample_id"])
         assert all(analyze_trace(root,x)["0"]["utility"]==0 for x in arms)
         return
     chunk=subset(rows,128,"campaign-search-confirmation-v1")[a.shard*8:(a.shard+1)*8]
