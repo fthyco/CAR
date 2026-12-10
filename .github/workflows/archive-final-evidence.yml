@@ -1,0 +1,70 @@
+name: Archive verified final evidence
+on:
+  push:
+    branches: [checkpoint-study]
+    paths: ['.github/workflows/archive-final-evidence.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: car-archive-final-evidence
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: experiment
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: final-evidence
+          run-id: 48279785673
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/car-final-evidence
+      - name: Validate and archive exact report
+        env:
+          SOURCE: ${{ runner.temp }}/car-final-evidence/final-evidence.json
+        run: |
+          python - <<'PY'
+          import os, hashlib, json, pathlib, shutil
+          src = pathlib.Path(os.environ['SOURCE'])
+          data = src.read_bytes()
+          assert len(data) == 1821211
+          assert hashlib.sha256(data).hexdigest() == 'cd923ceaabd9c144e20dfbadd8a10a71163a1ea445e9c2ba5a9d10abd1be1019'
+          d = json.loads(data)
+          assert d['complete'] is True and d['protocol'] == 'CAR-final-v1'
+          assert d['source_run'] == 48051374352
+          assert d['seeds'] == [42,123,456] and d['positions'] == 128
+          assert len(d['search_summary']) == 73 and len(d['contrasts']) == 840
+          dest = pathlib.Path('experiments/results/final-evidence.json')
+          dest.parent.mkdir(parents=True, exist_ok=True)
+          shutil.copyfile(src, dest)
+          assert dest.read_bytes() == data
+          manifest = pathlib.Path('experiments/final_archive_manifest.json')
+          m = json.loads(manifest.read_text())
+          assert m['final_json_sha256'] == hashlib.sha256(data).hexdigest()
+          m['final_json_path'] = str(dest)
+          m['retention'] = 'Final JSON stored verbatim in experiment. Raw GitHub Actions artifacts expire 2027-03-09; download externally before expiry. Raw archives not committed.'
+          manifest.write_text(json.dumps(m, indent=2) + '\n')
+          readme = pathlib.Path('README.md')
+          content = readme.read_text()
+          line = '- [Verified final evidence JSON](experiments/results/final-evidence.json).\n'
+          if line not in content:
+              readme.write_text(content + '\n' + line)
+          PY
+          python -m compileall -q car_v2 experiments tests
+      - name: Commit archive to experiment
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add experiments/results/final-evidence.json experiments/final_archive_manifest.json README.md
+          if git diff --cached --quiet; then
+            echo 'Archive already committed'
+          else
+            git commit -m 'Archive exact verified CAR final evidence'
+            git push origin HEAD:refs/heads/experiment
+          fi
