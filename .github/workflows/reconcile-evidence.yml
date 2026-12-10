@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add experiments/results/campaign-evidence.json experiments/results/final-evidence.json
+          git add -f experiments/results/campaign-evidence.json experiments/results/final-evidence.json
           if ! git diff --cached --quiet; then
             git commit -m "Archive original aggregate evidence from both campaigns"
             git push origin HEAD:experiment
@@ -60,7 +60,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add experiments/results/raw-archive-verification.json
+          git add -f experiments/results/raw-archive-verification.json
           if ! git diff --cached --quiet; then
             git commit -m "Record verified permanent CAR evidence archive"
             git push origin HEAD:experiment
