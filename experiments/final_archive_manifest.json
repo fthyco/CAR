@@ -6,7 +6,7 @@
   "final_json_sha256": "cd923ceaabd9c144e20dfbadd8a10a71163a1ea445e9c2ba5a9d10abd1be1019",
   "final_json_bytes": 1821211,
   "verification": "65 jobs successful; all 64 expected artifact names present and unexpired; final-evidence.json downloaded and parsed, complete=true, three seeds, 128 positions, 9 native and 4 frozen steps, 73 arms, geometry, CKA, factorial and partial correlations present. Raw archives not individually downloaded or validated.",
-  "retention": "GitHub Actions artifacts expire 2027-03-09; download externally before expiry. Raw archives not committed. Final JSON itself not committed because connector cannot transfer local extracted bytes into Git blob directly.",
+  "retention": "Final JSON stored verbatim in experiment. Raw GitHub Actions artifacts expire 2027-03-09; download externally before expiry. Raw archives not committed.",
   "artifacts": [
     {
       "name": "final-evidence",
@@ -520,5 +520,6 @@
       "expires_at": "2027-03-09T10:18:38Z",
       "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16270693522"
     }
-  ]
+  ],
+  "final_json_path": "experiments/results/final-evidence.json"
 }

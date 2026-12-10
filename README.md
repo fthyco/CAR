@@ -16,3 +16,5 @@ The original system remains in main and Git history. This branch is the simplifi
 - [Final protocol](experiments/FINAL_STUDY.md) supersedes the precursor [checkpoint](experiments/CHECKPOINT_STUDY.md) and [policy–value](experiments/POLICY_VALUE_STUDY.md) protocols.
 - [Artifact manifest](experiments/final_archive_manifest.json) and [review map](experiments/FINAL_EVIDENCE_REVIEW.md).
 - [Completed final run](https://github.com/fthyco/CAR/actions/runs/48279785673). Raw artifacts have finite retention.
+
+- [Verified final evidence JSON](experiments/results/final-evidence.json).
