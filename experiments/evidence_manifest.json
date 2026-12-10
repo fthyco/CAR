@@ -1,6 +1,6 @@
 {
   "schema": "CAR-evidence-reconciliation-v1",
-  "scope": "64 visible artifacts per source run; source metadata verified; archive persistence tracked separately",
+  "scope": "Complete source inventories for both campaigns; original aggregate JSON files are canonical; raw ZIPs and split parts indexed by verified release receipts.",
   "runs": [
     {
       "run_id": 48051374352,
@@ -518,7 +518,41 @@
           "expires_at": "2027-03-08T11:36:20Z",
           "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16169907605"
         }
-      ]
+      ],
+      "successful_jobs": 61,
+      "protocol": "CAR-full-campaign-v1",
+      "source_python_blobs": {
+        "car_v2/__init__.py": "219820070641335976425ec66e45196578af05ea",
+        "car_v2/adapters.py": "2f7803939723484650d3da2fa937533756c6a71f",
+        "car_v2/contracts.py": "1e273d645d96a560d3bcb2a54be5a7069540071d",
+        "car_v2/encoding.py": "c892590b01167c66004490f24fa1116f141227ff",
+        "car_v2/evaluation.py": "9844a47d79257c2c6850da87dfab6d151990a56e",
+        "car_v2/model.py": "fe1eaa625d7e1a4cbd8f78e7c5283815f2ce638b",
+        "car_v2/search.py": "ff7010b0a09ad528d11f7be18cb9f2c2980fb721",
+        "car_v2/training.py": "268a059a571c0c1c2beccbc0b26f7184361db3ce",
+        "experiments/__init__.py": "fbed04e42a059d805189fc3ec1ad7dba3c5b04d3",
+        "experiments/campaign_analysis.py": "6248a6cf0ca5a218f925503b143bad2b68fd212c",
+        "experiments/campaign_learning.py": "e84beee75408acff69930d8ea888015439b0ff53",
+        "experiments/campaign_report.py": "62d566b8e0a234a86b5701d56936762bb7115103",
+        "experiments/campaign_search.py": "7e461ee568adb41a46a31eec39fdbf0af13d54fa",
+        "experiments/campaign_smoke.py": "8d1f661a8a893c61341242e038137095e2f945f2",
+        "experiments/confirmation_data.py": "cfbd2f1e1720bb8782557a7261b1514e5164bfa7",
+        "experiments/data_loader.py": "2bb0de2d847ba2be10167edb3fde2ef67bf87e14",
+        "experiments/data_pipeline.py": "c7f4067251693f60a9458a957cdf41bb1a564128",
+        "experiments/representation_aggregate.py": "be35836ad19c8816e81ad2bfa8cb7755239fd187",
+        "experiments/representation_evaluate.py": "0e03c30777845bd52c3d7309b5a710e853c9b0c9",
+        "experiments/representation_pilot.py": "96849ea448f827969e523b92d6f253806fe84aa2",
+        "experiments/representation_study.py": "e7c9cdda77431009be71b1334c6bb1e0d5db6b1c",
+        "tests/test_campaign.py": "c68d8247afed8638be7f39d75983de8461beee40",
+        "tests/test_experiment_data.py": "2973b92faf1581c702a5f9db591fa5ea46dab18e",
+        "tests/test_representation.py": "3de4dd244547fa57815bba9482d0a3858959fab3",
+        "tests/test_v2_contracts.py": "377b85a4d186d38aee2ee6b70204b60f131016e7",
+        "tests/test_v2_search.py": "ede7db0c213709bfec342c43532007af9d121de5"
+      },
+      "workflow": {
+        "path": "reproduction/full-campaign.yml",
+        "blob_sha": "f97e74afb0bf1aea75a21317e45a1a8fc6858e91"
+      }
     },
     {
       "run_id": 48279785673,
@@ -1036,7 +1070,29 @@
           "expires_at": "2027-03-09T10:18:38Z",
           "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16333566560"
         }
-      ]
+      ],
+      "successful_jobs": 65,
+      "protocol": "CAR-final-v1",
+      "source_python_blobs": {
+        "car_v2/__init__.py": "219820070641335976425ec66e45196578af05ea",
+        "car_v2/adapters.py": "2f7803939723484650d3da2fa937533756c6a71f",
+        "car_v2/contracts.py": "1e273d645d96a560d3bcb2a54be5a7069540071d",
+        "car_v2/encoding.py": "c892590b01167c66004490f24fa1116f141227ff",
+        "car_v2/evaluation.py": "9844a47d79257c2c6850da87dfab6d151990a56e",
+        "car_v2/model.py": "fe1eaa625d7e1a4cbd8f78e7c5283815f2ce638b",
+        "car_v2/search.py": "ff7010b0a09ad528d11f7be18cb9f2c2980fb721",
+        "car_v2/training.py": "268a059a571c0c1c2beccbc0b26f7184361db3ce",
+        "experiments/checkpoint_study.py": "0d60f108ee99b48ca92df313fd7848dd7189471c",
+        "experiments/final_study.py": "7c2dac39053713259896e19dfa2b8c584191e868",
+        "experiments/policy_value_study.py": "b1b12d6c17bf09664a49d7d9504aa589616b3c4d",
+        "tests/test_representation.py": "3de4dd244547fa57815bba9482d0a3858959fab3",
+        "tests/test_v2_contracts.py": "377b85a4d186d38aee2ee6b70204b60f131016e7",
+        "tests/test_v2_search.py": "ede7db0c213709bfec342c43532007af9d121de5"
+      },
+      "workflow": {
+        "path": "reproduction/final-study.yml",
+        "blob_sha": "af1ad9cd39c129b3393f15858d7528b5de8fdcc3"
+      }
     }
   ],
   "aggregates": [
@@ -1056,6 +1112,30 @@
     }
   ],
   "verified_aggregate_zip": true,
-  "raw_archive_status": "pending per-artifact download and digest verification",
-  "raw_archive_destination": "draft GitHub release evidence-48051374352-48279785673; split assets larger than 1900 MiB"
+  "raw_archive_destination": "draft GitHub release evidence-48051374352-48279785673; split assets larger than 1900 MiB",
+  "archive_verification": "results/raw-archive-verification.json",
+  "release": {
+    "id": 476809196,
+    "tag": "evidence-48051374352-48279785673",
+    "draft": true
+  },
+  "dependencies": [
+    {
+      "run_id": 48034625300,
+      "id": 16155522370,
+      "name": "shared-data-pilot",
+      "bytes": 10385,
+      "digest": "sha256:c9d57ee03354436054ba308ce87e3cc1ab7ca17ebfae1c6365d4539f733c244f",
+      "expires_at": "2027-03-08T09:57:05Z"
+    },
+    {
+      "run_id": 48036750394,
+      "id": 16157693202,
+      "name": "shared-development-data",
+      "bytes": 9335718,
+      "digest": "sha256:0074f79d8739cb3f897a5edda75a9c66178ccf03318ade14d20583a4e4394c4f",
+      "expires_at": "2027-01-07T10:21:32Z"
+    }
+  ],
+  "dependency_verification": "results/source-input-verification.json"
 }
