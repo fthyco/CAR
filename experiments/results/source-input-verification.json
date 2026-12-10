@@ -1,0 +1,23 @@
+{
+  "complete": true,
+  "release_id": 476809196,
+  "artifact_count": 2,
+  "artifacts": [
+    {
+      "run_id": 48034625300,
+      "artifact_id": 16155522370,
+      "name": "16155522370-shared-data-pilot.zip",
+      "bytes": 10385,
+      "sha256": "c9d57ee03354436054ba308ce87e3cc1ab7ca17ebfae1c6365d4539f733c244f",
+      "zip_crc_verified": true
+    },
+    {
+      "run_id": 48036750394,
+      "artifact_id": 16157693202,
+      "name": "16157693202-shared-development-data.zip",
+      "bytes": 9335718,
+      "sha256": "0074f79d8739cb3f897a5edda75a9c66178ccf03318ade14d20583a4e4394c4f",
+      "zip_crc_verified": true
+    }
+  ]
+}
