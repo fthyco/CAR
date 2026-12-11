@@ -1,0 +1,217 @@
+name: CAR independent TMLR confirmation v1
+on:
+  push:
+    branches: [tmlr-confirmation]
+    paths: ['.github/workflows/tmlr-confirmation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: car-tmlr-confirmation-v1
+  cancel-in-progress: false
+env:
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  CUDA_VISIBLE_DEVICES: ''
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pytest numpy python-chess==1.999 huggingface_hub
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y stockfish=16-1build1
+      - run: |
+          python -m compileall -q car_v2 experiments tests
+          python -m pytest -q
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'study-*-42'
+          path: models
+          run-id: 48051374352
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: confirmation-data
+          path: historical
+          run-id: 48051374352
+          github-token: ${{ github.token }}
+      - run: python -u -m experiments.tmlr_confirmation smoke --models models --historical historical --engine /usr/games/stockfish
+  train:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        kind: [Global, CAR]
+        seed: [789, 1000]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pytest numpy python-chess==1.999 huggingface_hub
+      - uses: actions/download-artifact@v4
+        with:
+          name: shared-development-data
+          path: development
+          run-id: 48036750394
+          github-token: ${{ github.token }}
+      - run: |
+          python -u -c 'from experiments import representation_study as s; s.SEEDS=(789,1000); s.main()' --kind ${{ matrix.kind }} --seed ${{ matrix.seed }} --data development --out results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: study-${{ matrix.kind }}-${{ matrix.seed }}
+          path: results/
+          if-no-files-found: error
+          retention-days: 90
+  prepare:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pytest numpy python-chess==1.999 huggingface_hub
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y stockfish=16-1build1
+      - uses: actions/download-artifact@v4
+        with:
+          name: shared-development-data
+          path: development
+          run-id: 48036750394
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: confirmation-data
+          path: historical
+          run-id: 48051374352
+          github-token: ${{ github.token }}
+      - run: python -u -m experiments.tmlr_confirmation prepare --data development --historical historical --out data --engine /usr/games/stockfish
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confirmation-v1-data
+          path: data/
+          if-no-files-found: error
+          retention-days: 90
+  reference:
+    needs: prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pytest numpy python-chess==1.999 huggingface_hub
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y stockfish=16-1build1
+      - uses: actions/download-artifact@v4
+        with:
+          name: confirmation-v1-data
+          path: data
+      - run: python -u -m experiments.tmlr_confirmation reference --data data --shard ${{ matrix.shard }} --engine /usr/games/stockfish --out reference.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confirmation-v1-reference-${{ matrix.shard }}
+          path: reference.json
+          if-no-files-found: error
+          retention-days: 90
+  search:
+    needs: [train, reference]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        seed: [42,123,456,789,1000]
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pytest numpy python-chess==1.999 huggingface_hub
+      - uses: actions/download-artifact@v4
+        with:
+          name: confirmation-v1-data
+          path: data
+      - uses: actions/download-artifact@v4
+        if: ${{ contains(fromJSON('[42,123,456]'), matrix.seed) }}
+        with:
+          pattern: 'study-*-${{ matrix.seed }}'
+          path: models
+          run-id: 48051374352
+          github-token: ${{ github.token }}
+      - uses: actions/download-artifact@v4
+        if: ${{ contains(fromJSON('[789,1000]'), matrix.seed) }}
+        with:
+          pattern: 'study-*-${{ matrix.seed }}'
+          path: models
+      - uses: actions/download-artifact@v4
+        with:
+          name: confirmation-v1-reference-${{ matrix.shard }}
+          path: reference
+      - run: python -u -m experiments.tmlr_confirmation evaluate --data data --models models --ref reference/reference.json --seed ${{ matrix.seed }} --shard ${{ matrix.shard }} --out outcomes.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: confirmation-v1-outcomes-${{ matrix.seed }}-${{ matrix.shard }}
+          path: outcomes.json
+          if-no-files-found: error
+          retention-days: 90
+  aggregate:
+    needs: search
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install pytest numpy python-chess==1.999 huggingface_hub
+      - uses: actions/download-artifact@v4
+        with:
+          name: confirmation-v1-data
+          path: data
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: 'confirmation-v1-outcomes-*'
+          path: collected
+      - run: python -u -m experiments.tmlr_confirmation aggregate --data data --collected collected --out tmlr-confirmation.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tmlr-confirmation-evidence
+          path: tmlr-confirmation.json
+          if-no-files-found: error
+          retention-days: 90
