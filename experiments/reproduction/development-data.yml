@@ -1,0 +1,61 @@
+name: A8 full development data
+on:
+  push:
+    branches: [experiment]
+    paths: ['.github/workflows/development-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned CPU engine and dependencies
+        run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy python-chess==1.999 huggingface_hub pytest
+          sudo apt-get update
+          sudo apt-get install -y stockfish=16-1build1
+          dpkg-query -W stockfish
+          python -m pytest --noconftest -q tests/test_experiment_data.py
+      - name: Generate shared development corpus
+        run: |
+          python -u -m experiments.data_pipeline --release "$RUNNER_TEMP/plyattention.zip" --out development-data --stockfish /usr/games/stockfish --train 50000 --val 5000 --nodes 8000 --workers 4
+      - name: Verify final dataset and split separation
+        run: |
+          python - <<'PY'
+          from experiments.data_loader import load_split
+          from experiments.data_pipeline import position_key
+          train, val = load_split("development-data","train"), load_split("development-data","val")
+          assert len(train)==50000 and len(val)==5000
+          assert not ({e.game_id for e in train} & {e.game_id for e in val})
+          a,b = ({position_key(e.position.board()) for e in split} for split in (train,val))
+          assert len(a)==50000 and len(b)==5000 and not (a&b)
+          print("verified",len(train),len(val),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shared-development-data
+          path: |
+            development-data/config.json
+            development-data/manifest.json
+            development-data/train.jsonl
+            development-data/val.jsonl
+          retention-days: 30
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: development-data-partial
+          path: development-data/
+          if-no-files-found: warn

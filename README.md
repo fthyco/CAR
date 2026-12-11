@@ -1,17 +1,21 @@
 # CAR — Neural Representations Through the Lens of Search
 
-CAR studies how the way neural representations are used during training shapes what a shared residual CNN learns and how its representations support downstream search.
+This branch preserves the controlled CNN representation study: Local, Global, CAR and CAR-Stop, with native and common frozen readouts and shared PUCT search. It contains all three completed campaigns, their exact aggregate results, original source code and provenance. The final study reuses the first campaign's checkpoints and held-out search positions; it is not an independent replication.
 
-The core provides three policy readouts: Local (square-pair features), Global (shared board context), and CAR (action-conditioned cross-attention), with a shared board encoder, value head, position encoding and PUCT search. The training and evaluation interfaces also support frozen-encoder comparisons.
+| Study | Protocol | Original aggregate | Source run |
+|---|---|---|---|
+| Full campaign (P2–P8) | [Protocol](experiments/PROTOCOL.md) | [campaign-evidence.json](experiments/results/campaign-evidence.json) | [48051374352](https://github.com/fthyco/CAR/actions/runs/48051374352) |
+| Final longitudinal and factorial study | [Protocol](experiments/FINAL_STUDY.md) | [final-evidence.json](experiments/results/final-evidence.json) | [48279785673](https://github.com/fthyco/CAR/actions/runs/48279785673) |
 
-## Repository
+| Prospective confirmation | [Protocol](experiments/TMLR_CONFIRMATION.md) | [tmlr-confirmation.json](experiments/results/tmlr-confirmation.json) | [48576589074](https://github.com/fthyco/CAR/actions/runs/48576589074) |
 
-- `car_v2/`: model, encoding, evaluation, training and search.
-- `tests/`: core representation, interface and search correctness tests.
-- [`experiment`](https://github.com/fthyco/CAR/tree/experiment): experimental protocols and reproducibility code for the completed research campaign.
+## Evidence and reproducibility
 
-## Dependencies
+- [Confirmation manifest](experiments/confirmation_manifest.json) and [archive receipt](experiments/results/confirmation-archive-verification.json): exact new-game aggregate and 102 original source ZIPs in the same draft release.
+- [Canonical manifest](experiments/evidence_manifest.json): run provenance, source code and workflow Git blob hashes, aggregate SHA-256 digests, and complete artifact inventory.
+- [Raw archive receipt](experiments/results/raw-archive-verification.json): verified source ZIPs and release asset hashes. [Input receipt](experiments/results/source-input-verification.json) records upstream datasets after the integrity workflow succeeds.
+- [Draft release](https://github.com/fthyco/CAR/releases/tag/untagged-c1b54b89d6d0278bb0e1) (repository-authorized access): original ZIPs, including checkpoints, traces, and representation tensors; split large ZIPs can be reconstructed by concatenating parts in order and checking the source digest. No multi-GB files are committed to Git.
+- [Reproduction](experiments/reproduction/): historical workflows (not automatically executed), preservation and audit scripts. The original workflows refer to historical Actions artifacts; for reproduction after expiry, restore the corresponding ZIPs from the release first and adapt the input download steps. The exact source commits are pinned in the manifest.
+- Run `python experiments/reproduction/audit_evidence.py` from the checkout for local integrity checks. The evidence-integrity Action additionally checks release asset digests and preserves the original upstream input ZIPs.
 
-Python 3.12, PyTorch and python-chess. To run the core tests, install pytest and run `python -m pytest -q`.
-
-The [P2–P8 campaign](https://github.com/fthyco/CAR/actions/runs/48051374352) and its [evidence artifact](https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16219197157) are separate from the reusable core. Workflow artifacts are subject to GitHub retention limits.
+The JSONs are unmodified source aggregates, not hand-curated summaries. Their overlapping comparisons must not be counted as independent evidence. No paper drafts or manually duplicated numerical tables are maintained in this branch.

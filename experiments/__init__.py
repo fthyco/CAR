@@ -1,0 +1,1 @@
+"""Registered CAR research campaigns."""

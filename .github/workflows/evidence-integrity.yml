@@ -1,0 +1,52 @@
+name: CAR evidence integrity
+on:
+  push:
+    branches: [experiment]
+    paths:
+      - '.github/workflows/evidence-integrity.yml'
+      - 'experiments/evidence_manifest.json'
+      - 'experiments/reproduction/audit_evidence.py'
+      - 'experiments/results/**'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: car-evidence-integrity
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: experiment
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Audit exact sources and evidence; preserve upstream data
+        run: python experiments/reproduction/audit_evidence.py --archive-inputs
+      - name: Archive verified input receipt
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f experiments/results/source-input-verification.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record verified original campaign inputs"
+            git push origin HEAD:experiment
+          fi
+      - name: Regression tests
+        run: |
+          python -m pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install numpy pytest python-chess==1.999 huggingface_hub
+          sudo apt-get update
+          sudo apt-get install -y stockfish=16-1build1
+          test -x /usr/games/stockfish
+          dpkg-query -W stockfish
+          python -m compileall -q car_v2 experiments tests
+          python -m pytest -q

@@ -1,0 +1,1141 @@
+{
+  "schema": "CAR-evidence-reconciliation-v1",
+  "scope": "Complete source inventories for both campaigns; original aggregate JSON files are canonical; raw ZIPs and split parts indexed by verified release receipts.",
+  "runs": [
+    {
+      "run_id": 48051374352,
+      "source_commit": "77f74942bf0a8057c29ffce9ef1c7637a49e62cd",
+      "artifacts": [
+        {
+          "id": 16186598440,
+          "name": "analysis-confirmation-123",
+          "bytes": 2527553,
+          "digest": "sha256:22271de96ba9796ed4c24ab0cb2f47235e24f0af46b3b013e7307900e12c395f",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16186598440"
+        },
+        {
+          "id": 16186214872,
+          "name": "analysis-confirmation-42",
+          "bytes": 2527122,
+          "digest": "sha256:95ad8b07946dd9053f60906eea30de5b5c3296b375f7727c017a879c147a7c7b",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16186214872"
+        },
+        {
+          "id": 16187606894,
+          "name": "analysis-confirmation-456",
+          "bytes": 2527065,
+          "digest": "sha256:668776a979513bb997be4ed973242430f877e79fe5fb5320cfdc39a4ee0bd62a",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16187606894"
+        },
+        {
+          "id": 16170500941,
+          "name": "analysis-development-123",
+          "bytes": 40840,
+          "digest": "sha256:5e0287c8b15548a0be1f925c98cd3cc555e9ccaa61aad7fc918f1e71f91ef767",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16170500941"
+        },
+        {
+          "id": 16170302768,
+          "name": "analysis-development-42",
+          "bytes": 40869,
+          "digest": "sha256:4b6f8d0ba12de261cc7099b0659b1d36044b9080839b361822d38f68d492690c",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16170302768"
+        },
+        {
+          "id": 16169678582,
+          "name": "analysis-development-456",
+          "bytes": 40848,
+          "digest": "sha256:22b458464fe0a2da432f747510890ab19f3660344125491941625b8edab29f39",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16169678582"
+        },
+        {
+          "id": 16187411653,
+          "name": "confirmation-data",
+          "bytes": 282131,
+          "digest": "sha256:2f03908636ff367b010c00f3b57a5ac13d03fcefdcc0fdd4bb1cfa318c651272",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16187411653"
+        },
+        {
+          "id": 16219197157,
+          "name": "full-campaign-evidence",
+          "bytes": 276429,
+          "digest": "sha256:bff6563f9e08d857d3695f6d184b02757ff043ce652db175eb009e77698ea042",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16219197157"
+        },
+        {
+          "id": 16163481264,
+          "name": "integration-smoke",
+          "bytes": 20798723,
+          "digest": "sha256:cfe77bc281a5d67ba4767e52f2360aa9c2397767de175f46d87f1cd43ca28267",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16163481264"
+        },
+        {
+          "id": 16186025663,
+          "name": "learning-123",
+          "bytes": 7187165,
+          "digest": "sha256:2851fdd2d22bf4f6898a59b3344809b714292c4357f79dcd1adfefd842fcdcb2",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16186025663"
+        },
+        {
+          "id": 16187870208,
+          "name": "learning-42",
+          "bytes": 7185857,
+          "digest": "sha256:6b7882eff53bc7fc368c09b23d648509cb4b89b3cd329e0f6e71b434472242ef",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16187870208"
+        },
+        {
+          "id": 16185756275,
+          "name": "learning-456",
+          "bytes": 7185664,
+          "digest": "sha256:7807d451d69fd92d0b37ccb684338f84b5bc584061cc83468573b628d9d3a337",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16185756275"
+        },
+        {
+          "id": 16186550011,
+          "name": "learning-report-123",
+          "bytes": 2371,
+          "digest": "sha256:223af5565798508659fc8317ccc4e16cda66ad8842bfd4387fcb747f7360ffa1",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16186550011"
+        },
+        {
+          "id": 16187900024,
+          "name": "learning-report-42",
+          "bytes": 2362,
+          "digest": "sha256:c9bd67ff787699813509b0aaaf31a069f45030d6200836811b94d8b850f9971a",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16187900024"
+        },
+        {
+          "id": 16184667784,
+          "name": "learning-report-456",
+          "bytes": 2360,
+          "digest": "sha256:680bc8175d192eba3d92748d4b2056153f42f7711cc694d1b8f0776376f5868e",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16184667784"
+        },
+        {
+          "id": 16198832057,
+          "name": "search-confirmation-123-0",
+          "bytes": 592806,
+          "digest": "sha256:fb1c9d7b62da92dfbfbad2e04eb42efccf862356368b50f18e1d3d51c17d8f11",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16198832057"
+        },
+        {
+          "id": 16203300180,
+          "name": "search-confirmation-123-1",
+          "bytes": 642427,
+          "digest": "sha256:05894cae45d8fdcba73ef2d6ff231eefd1c25cb45e7dcab85daa5b7f6fd097c1",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16203300180"
+        },
+        {
+          "id": 16202590894,
+          "name": "search-confirmation-123-2",
+          "bytes": 642165,
+          "digest": "sha256:666c64f44167a3de6b73ef0a5cd768834cd9b31c196a35a3e226c69692f4d4b4",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16202590894"
+        },
+        {
+          "id": 16203121512,
+          "name": "search-confirmation-123-3",
+          "bytes": 682322,
+          "digest": "sha256:462b720b2a28b39ae39cfff67104db85ea64cec86d7ef40cba375f7cb0273fd2",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16203121512"
+        },
+        {
+          "id": 16201267914,
+          "name": "search-confirmation-123-4",
+          "bytes": 656477,
+          "digest": "sha256:edc46a456f28fb9e657bff8f083cb8a18c1011495c8b79d2a9c518676e204c8c",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16201267914"
+        },
+        {
+          "id": 16207501610,
+          "name": "search-confirmation-123-5",
+          "bytes": 645245,
+          "digest": "sha256:55172c3bc678b3a990cd335c3d11c7e922cba06c71774a8dbad86152603be871",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16207501610"
+        },
+        {
+          "id": 16207248183,
+          "name": "search-confirmation-123-6",
+          "bytes": 669258,
+          "digest": "sha256:89039039c56d9352b1d04750c207643ca1c70e427a459645ba61782c8d08254b",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16207248183"
+        },
+        {
+          "id": 16208207097,
+          "name": "search-confirmation-123-7",
+          "bytes": 624735,
+          "digest": "sha256:1ec9162006aa8c84b24276a1050662677280c81865b1244029495ebf426df300",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16208207097"
+        },
+        {
+          "id": 16193125114,
+          "name": "search-confirmation-42-0",
+          "bytes": 595115,
+          "digest": "sha256:fde24e8758bbd59c7a599d894faa6dbbf96a165471ec26bc0ce053c9ce1d7acc",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16193125114"
+        },
+        {
+          "id": 16191469795,
+          "name": "search-confirmation-42-1",
+          "bytes": 619897,
+          "digest": "sha256:d6b6d3a92f1ee9835a0081e3b57b94008f0c2e8ad9fb7392b5a80fbea8d513ac",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16191469795"
+        },
+        {
+          "id": 16191297998,
+          "name": "search-confirmation-42-2",
+          "bytes": 643039,
+          "digest": "sha256:36855f9ee759241bcf6062b7098cc4cc889d50838e8ba06c3f1721a1a2fddf4f",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16191297998"
+        },
+        {
+          "id": 16192956046,
+          "name": "search-confirmation-42-3",
+          "bytes": 676640,
+          "digest": "sha256:8bfd200d430af66e201c41a1cf0f69679bd82122aefc54d7517b97763799aee1",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16192956046"
+        },
+        {
+          "id": 16197290131,
+          "name": "search-confirmation-42-4",
+          "bytes": 650476,
+          "digest": "sha256:111d8cbd22928bdc6ae9e00fa3a1004c78966844e6f704400e4f825ae4e7ce27",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16197290131"
+        },
+        {
+          "id": 16194983370,
+          "name": "search-confirmation-42-5",
+          "bytes": 661760,
+          "digest": "sha256:eca3c5c283c0565e053754397ae912d59d25562a8236115452339e077cf4009f",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16194983370"
+        },
+        {
+          "id": 16198742740,
+          "name": "search-confirmation-42-6",
+          "bytes": 672321,
+          "digest": "sha256:cc01202bb7bda22c6024d8f975e1e62267e241bc9a0ccb5ed0c88bc6e52bec8e",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16198742740"
+        },
+        {
+          "id": 16196301419,
+          "name": "search-confirmation-42-7",
+          "bytes": 632228,
+          "digest": "sha256:fa54d7eee497e49ac4dff7319f23e9707a59c3ff0c02b5c5cf4f0edc70791a28",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16196301419"
+        },
+        {
+          "id": 16209086383,
+          "name": "search-confirmation-456-0",
+          "bytes": 581056,
+          "digest": "sha256:00e529aefb62b3efcb8ba173474a0f64489f653c5ad69fd2e4898b8264f00cc2",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16209086383"
+        },
+        {
+          "id": 16211332428,
+          "name": "search-confirmation-456-1",
+          "bytes": 630763,
+          "digest": "sha256:7f432a617b31431a607ffa8e1fd9f75b99a7966ab46ecbc4df5e52c8a468ccaa",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16211332428"
+        },
+        {
+          "id": 16211108107,
+          "name": "search-confirmation-456-2",
+          "bytes": 648275,
+          "digest": "sha256:5bd2c262521c1938e768cd7fe0adcaecf0c594e6cd54bcab4926ffcd5612d7d5",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16211108107"
+        },
+        {
+          "id": 16213012577,
+          "name": "search-confirmation-456-3",
+          "bytes": 662510,
+          "digest": "sha256:fef2f66429b36299aba9445033ca750191df6919b865c7d84c85110285b7f653",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16213012577"
+        },
+        {
+          "id": 16213870831,
+          "name": "search-confirmation-456-4",
+          "bytes": 677775,
+          "digest": "sha256:dcc99e9a64e7f6cd1d84870808ff071a3514082713a4e7320c4c99449bc4bb61",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16213870831"
+        },
+        {
+          "id": 16219175187,
+          "name": "search-confirmation-456-5",
+          "bytes": 661276,
+          "digest": "sha256:6eee0605b96837da3b42bdefd8ceffead185ee33cbc8d4127929348113bbc07c",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16219175187"
+        },
+        {
+          "id": 16219930716,
+          "name": "search-confirmation-456-6",
+          "bytes": 672549,
+          "digest": "sha256:d767e16e3b4ef73d9d93297f1b136f97159bc4744d090e75b2f1c148dc3477f7",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16219930716"
+        },
+        {
+          "id": 16219071964,
+          "name": "search-confirmation-456-7",
+          "bytes": 647042,
+          "digest": "sha256:11f55c0372944cc86ab88d41e225776f2fda9bf2048f957a855401fdc1739ae3",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16219071964"
+        },
+        {
+          "id": 16177665457,
+          "name": "search-development-123-0",
+          "bytes": 355581,
+          "digest": "sha256:286963f5b1d306b2b68c2eeb73f1951553c252c6b600c8eb6c13f2ce18168437",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16177665457"
+        },
+        {
+          "id": 16176725816,
+          "name": "search-development-123-1",
+          "bytes": 280956,
+          "digest": "sha256:1f62141a979c445a0cdb6279825bc6b2c023bb9df844dd2b1688b966de66154c",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16176725816"
+        },
+        {
+          "id": 16176593183,
+          "name": "search-development-123-2",
+          "bytes": 223490,
+          "digest": "sha256:43e1af51c2035e5ab95d7e162a1f2dec67a3899afce343daed7830954010e71e",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16176593183"
+        },
+        {
+          "id": 16177883824,
+          "name": "search-development-123-3",
+          "bytes": 231354,
+          "digest": "sha256:a4bbf3a44a5bfbb61e365844d5b4c5dfe60e61cdb8b73615b93033fa9be8eb1c",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16177883824"
+        },
+        {
+          "id": 16173591754,
+          "name": "search-development-42-0",
+          "bytes": 359065,
+          "digest": "sha256:6ab80e9a95d240fb1c9f4f07251c37843ac49a92c60b817c1271147d0f971de8",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16173591754"
+        },
+        {
+          "id": 16174286813,
+          "name": "search-development-42-1",
+          "bytes": 278934,
+          "digest": "sha256:a1e3904267f6fe5efb8473178569fa882fa30511d8f5f78869e06e3b0495d16a",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16174286813"
+        },
+        {
+          "id": 16173211552,
+          "name": "search-development-42-2",
+          "bytes": 228807,
+          "digest": "sha256:1644914f062b178028bc2d726a6be85952d3b51908cec38cbbcebcc9c170c802",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16173211552"
+        },
+        {
+          "id": 16172292870,
+          "name": "search-development-42-3",
+          "bytes": 239349,
+          "digest": "sha256:669d048ff3cc893a14fcf961910c08510d5d922138534d1774640b4be03ace0f",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16172292870"
+        },
+        {
+          "id": 16179506792,
+          "name": "search-development-456-0",
+          "bytes": 349471,
+          "digest": "sha256:de5eaa382444a3f37a313f22f8ac86aa6f5f05ee9dda62b1b228780b3840c8e6",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16179506792"
+        },
+        {
+          "id": 16182672832,
+          "name": "search-development-456-1",
+          "bytes": 269704,
+          "digest": "sha256:ec35d91fd70f70e287d10d7aa414ff9bf9fc87b486e7bfae1e96de62a12f4c5b",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16182672832"
+        },
+        {
+          "id": 16181582407,
+          "name": "search-development-456-2",
+          "bytes": 232884,
+          "digest": "sha256:a3f9e6ffdcd0a8ab1affe88572836c2bc1997ed6c2b510e29402c3a4080b5f4b",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16181582407"
+        },
+        {
+          "id": 16179729476,
+          "name": "search-development-456-3",
+          "bytes": 232794,
+          "digest": "sha256:41261bfafe29d587809509c1e7f7347ceefe64ed5da6f7679148984ea2be598f",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16179729476"
+        },
+        {
+          "id": 16167798654,
+          "name": "study-CAR-123",
+          "bytes": 10232329,
+          "digest": "sha256:1fc224ab516f3c218c8e70c36f49d068d8b357a664e056ffd99042c31d7c520d",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16167798654"
+        },
+        {
+          "id": 16167590601,
+          "name": "study-CAR-42",
+          "bytes": 10222136,
+          "digest": "sha256:78e905b9eab76b56d1d943cdf881db2e1f471bcdc22800dbd28678bbf1782a8a",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16167590601"
+        },
+        {
+          "id": 16166927215,
+          "name": "study-CAR-456",
+          "bytes": 10218616,
+          "digest": "sha256:23a7d9f8170931c171af28cf1065e240adba7e1d30a482681b28147b1d07cfed",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16166927215"
+        },
+        {
+          "id": 16167557684,
+          "name": "study-CAR-Stop-123",
+          "bytes": 10231819,
+          "digest": "sha256:560d8cf6ac31bc66577fbf88d24d22123d07ff250ba54c953029425f4792ce8b",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16167557684"
+        },
+        {
+          "id": 16167831794,
+          "name": "study-CAR-Stop-42",
+          "bytes": 10227525,
+          "digest": "sha256:acdfdde7869b02470b81185c2f31ef5d1efe27a7ef8517af00fb9d6d88c33649",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16167831794"
+        },
+        {
+          "id": 16170191937,
+          "name": "study-CAR-Stop-456",
+          "bytes": 10221588,
+          "digest": "sha256:9716eabf7ead86b072b65c24e8a67bcafe37c383091373c13b4bdf4b2bed296f",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16170191937"
+        },
+        {
+          "id": 16164629085,
+          "name": "study-Global-123",
+          "bytes": 10232011,
+          "digest": "sha256:a2c15c886ddb0dfae17ad6cd78ef51be3fd868f8b54bcd7b1c2d33087f030ccd",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16164629085"
+        },
+        {
+          "id": 16165032940,
+          "name": "study-Global-42",
+          "bytes": 10223922,
+          "digest": "sha256:456aed8adb63cbd2dfd6c2108a230a5ae43a3dc62ce381ee5f6e6be037ee1b5a",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16165032940"
+        },
+        {
+          "id": 16166636037,
+          "name": "study-Global-456",
+          "bytes": 10219759,
+          "digest": "sha256:98b0653b9b0a57750e786f771d22a207a0e25cfef1b5bdcd91cc16670c462a3b",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16166636037"
+        },
+        {
+          "id": 16165497730,
+          "name": "study-Local-123",
+          "bytes": 10256892,
+          "digest": "sha256:afbe2c040b8c1dc58d309d54444a4ceac75fc046ac89f53fb7678283c7741351",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16165497730"
+        },
+        {
+          "id": 16163693946,
+          "name": "study-Local-42",
+          "bytes": 10249697,
+          "digest": "sha256:8c2b45d5e0891f5fcabc16c9907417a4241f0ddc239741c0e9a9cc3443859d30",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16163693946"
+        },
+        {
+          "id": 16164207788,
+          "name": "study-Local-456",
+          "bytes": 10246970,
+          "digest": "sha256:e33149f2480798fb4497309ea0acfc6c15d303fa961f9c2785fecd14a65abe19",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16164207788"
+        },
+        {
+          "id": 16169907605,
+          "name": "study-summary",
+          "bytes": 59837,
+          "digest": "sha256:926a9bf63a7e1dfc6bb954aa713b1852718bc722b84711c3c118611661d7593f",
+          "expires_at": "2027-03-08T11:36:20Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48051374352/artifacts/16169907605"
+        }
+      ],
+      "successful_jobs": 61,
+      "protocol": "CAR-full-campaign-v1",
+      "source_python_blobs": {
+        "car_v2/__init__.py": "219820070641335976425ec66e45196578af05ea",
+        "car_v2/adapters.py": "2f7803939723484650d3da2fa937533756c6a71f",
+        "car_v2/contracts.py": "1e273d645d96a560d3bcb2a54be5a7069540071d",
+        "car_v2/encoding.py": "c892590b01167c66004490f24fa1116f141227ff",
+        "car_v2/evaluation.py": "9844a47d79257c2c6850da87dfab6d151990a56e",
+        "car_v2/model.py": "fe1eaa625d7e1a4cbd8f78e7c5283815f2ce638b",
+        "car_v2/search.py": "ff7010b0a09ad528d11f7be18cb9f2c2980fb721",
+        "car_v2/training.py": "268a059a571c0c1c2beccbc0b26f7184361db3ce",
+        "experiments/__init__.py": "fbed04e42a059d805189fc3ec1ad7dba3c5b04d3",
+        "experiments/campaign_analysis.py": "6248a6cf0ca5a218f925503b143bad2b68fd212c",
+        "experiments/campaign_learning.py": "e84beee75408acff69930d8ea888015439b0ff53",
+        "experiments/campaign_report.py": "62d566b8e0a234a86b5701d56936762bb7115103",
+        "experiments/campaign_search.py": "7e461ee568adb41a46a31eec39fdbf0af13d54fa",
+        "experiments/campaign_smoke.py": "8d1f661a8a893c61341242e038137095e2f945f2",
+        "experiments/confirmation_data.py": "cfbd2f1e1720bb8782557a7261b1514e5164bfa7",
+        "experiments/data_loader.py": "2bb0de2d847ba2be10167edb3fde2ef67bf87e14",
+        "experiments/data_pipeline.py": "c7f4067251693f60a9458a957cdf41bb1a564128",
+        "experiments/representation_aggregate.py": "be35836ad19c8816e81ad2bfa8cb7755239fd187",
+        "experiments/representation_evaluate.py": "0e03c30777845bd52c3d7309b5a710e853c9b0c9",
+        "experiments/representation_pilot.py": "96849ea448f827969e523b92d6f253806fe84aa2",
+        "experiments/representation_study.py": "e7c9cdda77431009be71b1334c6bb1e0d5db6b1c",
+        "tests/test_campaign.py": "c68d8247afed8638be7f39d75983de8461beee40",
+        "tests/test_experiment_data.py": "2973b92faf1581c702a5f9db591fa5ea46dab18e",
+        "tests/test_representation.py": "3de4dd244547fa57815bba9482d0a3858959fab3",
+        "tests/test_v2_contracts.py": "377b85a4d186d38aee2ee6b70204b60f131016e7",
+        "tests/test_v2_search.py": "ede7db0c213709bfec342c43532007af9d121de5"
+      },
+      "workflow": {
+        "path": "reproduction/full-campaign.yml",
+        "blob_sha": "f97e74afb0bf1aea75a21317e45a1a8fc6858e91"
+      }
+    },
+    {
+      "run_id": 48279785673,
+      "source_commit": "440d5fb6e060d1696c373efb70e76c337e3dc526",
+      "artifacts": [
+        {
+          "id": 16344679841,
+          "name": "final-analysis-123",
+          "bytes": 3979641,
+          "digest": "sha256:d8a976350b578e7b6c8fb7fb69744e4ae9d5b9f3a09207394f3e373f6c31ed38",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16344679841"
+        },
+        {
+          "id": 16345381795,
+          "name": "final-analysis-42",
+          "bytes": 3975157,
+          "digest": "sha256:151b225336fe7d589a6e7781417a3d15991e50989fccb824f5a2aabbf75a7fc0",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16345381795"
+        },
+        {
+          "id": 16345641093,
+          "name": "final-analysis-456",
+          "bytes": 3962009,
+          "digest": "sha256:7a62aec592061d69efb713a22c323ba41c0a962d0253a403919c3b0f11541ee8",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16345641093"
+        },
+        {
+          "id": 16346211547,
+          "name": "final-evidence",
+          "bytes": 515903,
+          "digest": "sha256:09cb571e20298f16f2ae6a50397b0acdb8fa9ef094fdde10a22620894282b6b8",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16346211547"
+        },
+        {
+          "id": 16270734927,
+          "name": "final-rep-123-CAR",
+          "bytes": 2766460652,
+          "digest": "sha256:4dca1314b50bb47e58b41b6b216fb1c0378937d3c09c9e7ac1302248dae42fcd",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16270734927"
+        },
+        {
+          "id": 16271612294,
+          "name": "final-rep-123-CAR-Stop",
+          "bytes": 2662439604,
+          "digest": "sha256:e5be0d27e135eca9dcc675b74cbe47a419ca23d85956740333b4c2077b85d430",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16271612294"
+        },
+        {
+          "id": 16270693522,
+          "name": "final-rep-123-Global",
+          "bytes": 2507222321,
+          "digest": "sha256:c835642171bab42d269e1b2102a58ad30f849572c2a33351ddf64a5a07887e7c",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16270693522"
+        },
+        {
+          "id": 16271751367,
+          "name": "final-rep-123-Local",
+          "bytes": 2534081031,
+          "digest": "sha256:7d377d63686b2744feb7a6b230de0b49d7adc8697f8a0a2efb10e2f9851e44dd",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16271751367"
+        },
+        {
+          "id": 16272270485,
+          "name": "final-rep-42-CAR",
+          "bytes": 2767111693,
+          "digest": "sha256:bc3cd76536881331fb779a533990163077f163ece7039ebca00fcda84f1d7f9e",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16272270485"
+        },
+        {
+          "id": 16271032910,
+          "name": "final-rep-42-CAR-Stop",
+          "bytes": 2663321112,
+          "digest": "sha256:026617303862b2fe6e2651b41a4e4d37df45caccb267db38ba3d61e12958dbe6",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16271032910"
+        },
+        {
+          "id": 16271109877,
+          "name": "final-rep-42-Global",
+          "bytes": 2506604725,
+          "digest": "sha256:13b92cdcb426af12c4c49747d697c11cb9c942b45dc4eb69b9e6d900af064efd",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16271109877"
+        },
+        {
+          "id": 16272340970,
+          "name": "final-rep-42-Local",
+          "bytes": 2534088391,
+          "digest": "sha256:eb379918906146189d1bf3d6886b620b22ad3499e3552089b0301cceb895e7c2",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16272340970"
+        },
+        {
+          "id": 16272091493,
+          "name": "final-rep-456-CAR",
+          "bytes": 2766605169,
+          "digest": "sha256:2b4e68ab2369c912769f01cae53d23d40e7bfac8cbbb92120cb7ca5d4f7d864b",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16272091493"
+        },
+        {
+          "id": 16270853943,
+          "name": "final-rep-456-CAR-Stop",
+          "bytes": 2662676459,
+          "digest": "sha256:3380a0fe8930056ab729e331c4bc11958df74d451a717922682d0165c6df67d3",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16270853943"
+        },
+        {
+          "id": 16272856615,
+          "name": "final-rep-456-Global",
+          "bytes": 2506280382,
+          "digest": "sha256:184b98c34f3a4d695907687dbc6456e93f6659b5054b7b7fb9a59955dffc46e5",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16272856615"
+        },
+        {
+          "id": 16272901460,
+          "name": "final-rep-456-Local",
+          "bytes": 2533480493,
+          "digest": "sha256:0b68c4fa74844659ece9dd4fd5d9a5863e3b12a8be08ea099c6aa8410fa5524c",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16272901460"
+        },
+        {
+          "id": 16302276229,
+          "name": "final-traces-123-0",
+          "bytes": 144842450,
+          "digest": "sha256:3bc9fe4d12ab1cfb035f0626e6983455fb8ee284991f58dcbe8a0b3d041323d8",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16302276229"
+        },
+        {
+          "id": 16301943320,
+          "name": "final-traces-123-1",
+          "bytes": 146113147,
+          "digest": "sha256:64783f0e0723884e866b59033f9c153dcc204f835147b1be41052fc0e6aa2ff0",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16301943320"
+        },
+        {
+          "id": 16310908530,
+          "name": "final-traces-123-10",
+          "bytes": 136562095,
+          "digest": "sha256:71a6ef19545887d34d99aed05a804d42352577554c3000b5c87444e247d357e9",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16310908530"
+        },
+        {
+          "id": 16322870288,
+          "name": "final-traces-123-11",
+          "bytes": 146534263,
+          "digest": "sha256:dafe181a6d4e44905bff81ec148fc1554f88c54fe7c22bbec4a31733fb241edf",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16322870288"
+        },
+        {
+          "id": 16325740145,
+          "name": "final-traces-123-12",
+          "bytes": 151405947,
+          "digest": "sha256:79c371a100306e211a8c3598e3f8e8f8c80046580473f7dbb400808022531224",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16325740145"
+        },
+        {
+          "id": 16316323230,
+          "name": "final-traces-123-13",
+          "bytes": 147502315,
+          "digest": "sha256:70371f7721f86dbad67f96fcec63be671a084d7e8fc0053385108888cc37102c",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16316323230"
+        },
+        {
+          "id": 16316083065,
+          "name": "final-traces-123-14",
+          "bytes": 109911780,
+          "digest": "sha256:3085bb2fe96167fa7048b64e8e116b53d9e3ab7cd472ea6731a3634cb8789e3a",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16316083065"
+        },
+        {
+          "id": 16320446663,
+          "name": "final-traces-123-15",
+          "bytes": 153007102,
+          "digest": "sha256:114e5b4d94a4ac149218b0d7614c1ea11a17424d3936561fa8539064b7297f53",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16320446663"
+        },
+        {
+          "id": 16311162959,
+          "name": "final-traces-123-2",
+          "bytes": 143494919,
+          "digest": "sha256:7dcbfc774c268525ca537f2665a4948b16eeaad40593235e164ce0b4faa5b4bf",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16311162959"
+        },
+        {
+          "id": 16304065402,
+          "name": "final-traces-123-3",
+          "bytes": 125439610,
+          "digest": "sha256:093a5eb10bd73e4156a11e6118c8cb625c8a6ed0316b36a5ed97cc7a84cec294",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16304065402"
+        },
+        {
+          "id": 16304932291,
+          "name": "final-traces-123-4",
+          "bytes": 137347781,
+          "digest": "sha256:a3def91a3b13e129d31acbce7c632b0ca8250341a12e4576e57e82d95a23ef60",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16304932291"
+        },
+        {
+          "id": 16302552777,
+          "name": "final-traces-123-5",
+          "bytes": 129853954,
+          "digest": "sha256:376a1690ec61342cd12313bd4342fe052647ab3438a320b02af3d68e0416fabb",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16302552777"
+        },
+        {
+          "id": 16308357596,
+          "name": "final-traces-123-6",
+          "bytes": 144510856,
+          "digest": "sha256:fa12143c4e1940279ae54697a3641b34e5bed773a45464cee7f3a8d01237f7b7",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16308357596"
+        },
+        {
+          "id": 16306517482,
+          "name": "final-traces-123-7",
+          "bytes": 152473238,
+          "digest": "sha256:7fc4f9e444751914049901581d447eec830e1879eb644fbd2657f2a2db616421",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16306517482"
+        },
+        {
+          "id": 16311197400,
+          "name": "final-traces-123-8",
+          "bytes": 162969742,
+          "digest": "sha256:60bc4a6608ce68aabf6daf5b28178bc2a4c855479cf61166f51636030f7df0af",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16311197400"
+        },
+        {
+          "id": 16312476116,
+          "name": "final-traces-123-9",
+          "bytes": 150005272,
+          "digest": "sha256:bb5f989e29a7c30e6c4534cc2aeba90e0e1a031fa83aa9851d00e3df1ec1820d",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16312476116"
+        },
+        {
+          "id": 16281961002,
+          "name": "final-traces-42-0",
+          "bytes": 145445634,
+          "digest": "sha256:7f044acb9965de4a8a6eb15fa0759034bee18cab226ec57fc3bcaac136151db5",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16281961002"
+        },
+        {
+          "id": 16281760150,
+          "name": "final-traces-42-1",
+          "bytes": 146685486,
+          "digest": "sha256:0144142a20babca5d27f1993d72ab85d9520b7ece940fd7ef4a849f64793b10f",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16281760150"
+        },
+        {
+          "id": 16291387657,
+          "name": "final-traces-42-10",
+          "bytes": 138335036,
+          "digest": "sha256:2ad0972d20e1b6a8fd95f1cb67f3aaa0ff5eb22831a6d68569fe277d64ce3329",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16291387657"
+        },
+        {
+          "id": 16298520345,
+          "name": "final-traces-42-11",
+          "bytes": 145544842,
+          "digest": "sha256:6d3125dda9ceff7c152f04c501bb08d8117a58a14586c1111684b98d6bd59564",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16298520345"
+        },
+        {
+          "id": 16293058111,
+          "name": "final-traces-42-12",
+          "bytes": 152281944,
+          "digest": "sha256:81f12c3cb503b3c2de6ae62e094c3b0190dc8b6ec5e3e29ba4e5633f70be2b54",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16293058111"
+        },
+        {
+          "id": 16293714104,
+          "name": "final-traces-42-13",
+          "bytes": 148582674,
+          "digest": "sha256:a0402b077fb530171a4cb23b2b7fb8aaf625872fd9ddc6f4597e0eb9c9ae2483",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16293714104"
+        },
+        {
+          "id": 16293817535,
+          "name": "final-traces-42-14",
+          "bytes": 112743686,
+          "digest": "sha256:23416bf1a728cb6f39294af73b6fbee74ebae73262684518925727a52312074e",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16293817535"
+        },
+        {
+          "id": 16293852154,
+          "name": "final-traces-42-15",
+          "bytes": 154671989,
+          "digest": "sha256:c30d732379559253001a2ae8f9f51c9a1c425ed956f04daacd520c5340eb593f",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16293852154"
+        },
+        {
+          "id": 16281581827,
+          "name": "final-traces-42-2",
+          "bytes": 144280525,
+          "digest": "sha256:a5048f67a976e9d9de1365a086c0a69604f280f7684b9c2e75dba8f6251ceb6d",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16281581827"
+        },
+        {
+          "id": 16283433299,
+          "name": "final-traces-42-3",
+          "bytes": 125522053,
+          "digest": "sha256:37f56ebd94d45a99b8114a3d31272ef26ad7d7ad6eb026d3218e394595b8b199",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16283433299"
+        },
+        {
+          "id": 16280709489,
+          "name": "final-traces-42-4",
+          "bytes": 138715979,
+          "digest": "sha256:8a2e892b7470c34068c58d2256a08c7c8ceca6af484419779ae5902256446e61",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16280709489"
+        },
+        {
+          "id": 16283666674,
+          "name": "final-traces-42-5",
+          "bytes": 131038076,
+          "digest": "sha256:88ead5a9ead57a80a3e9170fdcc34f2ffeb0dbf6e69ecbc652903725e369e324",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16283666674"
+        },
+        {
+          "id": 16281947650,
+          "name": "final-traces-42-6",
+          "bytes": 144813802,
+          "digest": "sha256:c3c1685435dc1b4abee904bd0c026b134ec3be09d106f7ce19385d3ba0c109aa",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16281947650"
+        },
+        {
+          "id": 16281390557,
+          "name": "final-traces-42-7",
+          "bytes": 152878895,
+          "digest": "sha256:3c99a2fb64b5170b2d307d7dc96329d05f2e66e2682899930263fe19f0bd17f9",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16281390557"
+        },
+        {
+          "id": 16296986621,
+          "name": "final-traces-42-8",
+          "bytes": 162997163,
+          "digest": "sha256:d0f1e0e4c074878ffc553621cd7cf2893bb47554b1396c0a89d57f16bedeb14e",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16296986621"
+        },
+        {
+          "id": 16296969799,
+          "name": "final-traces-42-9",
+          "bytes": 148788193,
+          "digest": "sha256:312a4167cc6b6c8cdbc8e182041135b95f765a6153375070c5394286f907bd7e",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16296969799"
+        },
+        {
+          "id": 16324640704,
+          "name": "final-traces-456-0",
+          "bytes": 146640221,
+          "digest": "sha256:49fa86cf37a451fee052b6d6ecd535bf95a8dd0a0a3db4c4328d6ce70ec2dbcf",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16324640704"
+        },
+        {
+          "id": 16322517642,
+          "name": "final-traces-456-1",
+          "bytes": 147271062,
+          "digest": "sha256:4e2f47284b3f60a8feed9b902db5acd32eaaf1cca825b775337460ca8cc09371",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16322517642"
+        },
+        {
+          "id": 16332056944,
+          "name": "final-traces-456-10",
+          "bytes": 138559509,
+          "digest": "sha256:508a0f34353432d2a3423455539df0480ecb254077f42c44cfee3063c2e8719d",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16332056944"
+        },
+        {
+          "id": 16336731153,
+          "name": "final-traces-456-11",
+          "bytes": 147230664,
+          "digest": "sha256:bcbbeef69b3a36fc11ee86ec2a9d5a95769de6116331199c8994cae3971b8c95",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16336731153"
+        },
+        {
+          "id": 16338354292,
+          "name": "final-traces-456-12",
+          "bytes": 152765858,
+          "digest": "sha256:fe47d70346b8da8fdad8d9cd59df56808bf5b3cb82f833ca3c0cf2ec46a5eda7",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16338354292"
+        },
+        {
+          "id": 16338689724,
+          "name": "final-traces-456-13",
+          "bytes": 149425293,
+          "digest": "sha256:e4b738bfc33a2ebd9cfbe9045ef2c538515837f40697dccead091c7e8cd6b60f",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16338689724"
+        },
+        {
+          "id": 16345550692,
+          "name": "final-traces-456-14",
+          "bytes": 112451612,
+          "digest": "sha256:33241d59a48402bf080139ed29aea83cd6d610d53745db017b5583d763d82cde",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16345550692"
+        },
+        {
+          "id": 16339617653,
+          "name": "final-traces-456-15",
+          "bytes": 156044207,
+          "digest": "sha256:899470bd61ff946bbe8c3937dbc9a10314a69f62fac7a5641b4ea32c9b5b6206",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16339617653"
+        },
+        {
+          "id": 16324336963,
+          "name": "final-traces-456-2",
+          "bytes": 144915006,
+          "digest": "sha256:5c4e37e69de328443ada01bd6a55349cec7625f76fa566397dd62ae4923fcd1e",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16324336963"
+        },
+        {
+          "id": 16327940062,
+          "name": "final-traces-456-3",
+          "bytes": 128225516,
+          "digest": "sha256:6c97e808892497615b61a496f798ef8edd3a4847aa0e28f37ccaa3699734c4b3",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16327940062"
+        },
+        {
+          "id": 16330227797,
+          "name": "final-traces-456-4",
+          "bytes": 138303721,
+          "digest": "sha256:13f04681c17890f1834683d17d3a2017a9cfe0d49bba1c6f324e2bc8f50d759a",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16330227797"
+        },
+        {
+          "id": 16328157112,
+          "name": "final-traces-456-5",
+          "bytes": 130997039,
+          "digest": "sha256:5ae3850e01bce8c286c59182c1b51151b35dde974751b8a319988033bab71874",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16328157112"
+        },
+        {
+          "id": 16331751380,
+          "name": "final-traces-456-6",
+          "bytes": 146064838,
+          "digest": "sha256:e2279ced8046b86ea0118b1504ddd39b04cb38440f6962e0aa3a501383b33325",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16331751380"
+        },
+        {
+          "id": 16329937484,
+          "name": "final-traces-456-7",
+          "bytes": 152412151,
+          "digest": "sha256:cd85d38c393c03c845bf65ef12c0eb0aead1610b61954ab8f69315ec09b38f56",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16329937484"
+        },
+        {
+          "id": 16334421373,
+          "name": "final-traces-456-8",
+          "bytes": 163440116,
+          "digest": "sha256:913fffa1b7804a1778960e2230116166c39ae70b61898d4c70ce1d17481cb849",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16334421373"
+        },
+        {
+          "id": 16333566560,
+          "name": "final-traces-456-9",
+          "bytes": 149890187,
+          "digest": "sha256:017096cdedddf440f3ac6e7313570da84dbf8e9e267b567de7016f382321effe",
+          "expires_at": "2027-03-09T10:18:38Z",
+          "url": "https://github.com/fthyco/CAR/actions/runs/48279785673/artifacts/16333566560"
+        }
+      ],
+      "successful_jobs": 65,
+      "protocol": "CAR-final-v1",
+      "source_python_blobs": {
+        "car_v2/__init__.py": "219820070641335976425ec66e45196578af05ea",
+        "car_v2/adapters.py": "2f7803939723484650d3da2fa937533756c6a71f",
+        "car_v2/contracts.py": "1e273d645d96a560d3bcb2a54be5a7069540071d",
+        "car_v2/encoding.py": "c892590b01167c66004490f24fa1116f141227ff",
+        "car_v2/evaluation.py": "9844a47d79257c2c6850da87dfab6d151990a56e",
+        "car_v2/model.py": "fe1eaa625d7e1a4cbd8f78e7c5283815f2ce638b",
+        "car_v2/search.py": "ff7010b0a09ad528d11f7be18cb9f2c2980fb721",
+        "car_v2/training.py": "268a059a571c0c1c2beccbc0b26f7184361db3ce",
+        "experiments/checkpoint_study.py": "0d60f108ee99b48ca92df313fd7848dd7189471c",
+        "experiments/final_study.py": "7c2dac39053713259896e19dfa2b8c584191e868",
+        "experiments/policy_value_study.py": "b1b12d6c17bf09664a49d7d9504aa589616b3c4d",
+        "tests/test_representation.py": "3de4dd244547fa57815bba9482d0a3858959fab3",
+        "tests/test_v2_contracts.py": "377b85a4d186d38aee2ee6b70204b60f131016e7",
+        "tests/test_v2_search.py": "ede7db0c213709bfec342c43532007af9d121de5"
+      },
+      "workflow": {
+        "path": "reproduction/final-study.yml",
+        "blob_sha": "af1ad9cd39c129b3393f15858d7528b5de8fdcc3"
+      }
+    }
+  ],
+  "aggregates": [
+    {
+      "run_id": 48051374352,
+      "artifact_id": 16219197157,
+      "filename": "campaign-evidence.json",
+      "bytes": 1941490,
+      "sha256": "594bba40658febd24637ab71114ab95075899f07d559bf214bfce1a4c550e07c"
+    },
+    {
+      "run_id": 48279785673,
+      "artifact_id": 16346211547,
+      "filename": "final-evidence.json",
+      "bytes": 1821211,
+      "sha256": "cd923ceaabd9c144e20dfbadd8a10a71163a1ea445e9c2ba5a9d10abd1be1019"
+    }
+  ],
+  "verified_aggregate_zip": true,
+  "raw_archive_destination": "draft GitHub release evidence-48051374352-48279785673; split assets larger than 1900 MiB",
+  "archive_verification": "results/raw-archive-verification.json",
+  "release": {
+    "id": 476809196,
+    "tag": "evidence-48051374352-48279785673",
+    "draft": true
+  },
+  "dependencies": [
+    {
+      "run_id": 48034625300,
+      "id": 16155522370,
+      "name": "shared-data-pilot",
+      "bytes": 10385,
+      "digest": "sha256:c9d57ee03354436054ba308ce87e3cc1ab7ca17ebfae1c6365d4539f733c244f",
+      "expires_at": "2027-03-08T09:57:05Z"
+    },
+    {
+      "run_id": 48036750394,
+      "id": 16157693202,
+      "name": "shared-development-data",
+      "bytes": 9335718,
+      "digest": "sha256:0074f79d8739cb3f897a5edda75a9c66178ccf03318ade14d20583a4e4394c4f",
+      "expires_at": "2027-01-07T10:21:32Z"
+    }
+  ],
+  "dependency_verification": "results/source-input-verification.json"
+}
